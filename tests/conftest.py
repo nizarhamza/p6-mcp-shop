@@ -33,7 +33,8 @@ def rendered(demo):
 @pytest.fixture(scope="session")
 def oracle_problems(demo):
     """{skill name: differences with its oracles}, compared right after that skill's golden run: an oracle may
-    read what the run left (the workbook written, the health snapshot saved), which the next run removes."""
+    read what the run left (the workbook written, the health snapshot saved), which the next run removes. The
+    runs of meta.json more_examples are compared too (their differences start with "example <n>:")."""
     return {name: run[5] for name, run in _runs(demo).items()}
 
 
@@ -47,5 +48,10 @@ def _runs(demo) -> dict:
             skill = golden.load(name)
             text, results, raw = golden.golden(skill)
             args = golden.example_args(skill)
-            _RUNS[name] = (skill, text, results, raw, args, compare(name, skill, results, raw, args, demo))
+            bad = compare(name, skill, results, raw, args, demo)
+            for k in range(1, golden.n_examples(skill)):
+                _t, res_k, raw_k = golden.golden(skill, k)
+                bad += [f"example {k + 1}: {e}" for e in compare(name, skill, res_k, raw_k,
+                                                                  golden.example_args(skill, k), demo)]
+            _RUNS[name] = (skill, text, results, raw, args, bad)
     return _RUNS

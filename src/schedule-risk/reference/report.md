@@ -31,6 +31,22 @@ Share of the iterations in which each open activity sat on the critical path (th
 
 [table: weeks]
 
+[if: has_events]
+## Risk events
+
+Each event fires on its own in each iteration and adds its days to the remaining duration of its activities. Delays are in working days of the project calendar after the deterministic finish; Finish impact = mean delay when the event fired less mean delay when it did not (with several events and wide ranges it carries sampling noise: read a small value as none); Expected delay = finish impact x share of iterations fired; Share = its part of the positive expected delays.
+
+[table: events]
+[end if]
+
+[if: has_groups]
+## Correlated durations
+
+{n_correlated} drawn activities are correlated: the draws of a group share one factor per iteration, so their durations run long or short together (the rank correlation of two members is close to the coefficient). Groups in the order given:
+
+[table: groups]
+[end if]
+
 ## Assumptions
 
 - {iterations_run} iterations, seed {seed_used}, engine version {engine_version}. Engine match rate with the last F9: {match_rate}.

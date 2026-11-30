@@ -1,6 +1,6 @@
 ---
 name: p6-schedule-risk
-description: "Monte Carlo schedule risk of a P6 project on this server's CPM engine: finish dates at p10, p50, p80 and p90, the chance to finish on time, the p80 buffer, milestones, the activities that drive the finish most often and the assumptions (read only). Use when the user asks how likely the finish date is, for a risk analysis, a confidence level or a schedule contingency."
+description: "Monte Carlo schedule risk of a P6 project on this server's CPM engine: finish dates at p10, p50, p80 and p90, the chance to finish on time, the p80 buffer, milestones, the activities that drive the finish most often, optional risk events and correlated durations, and the assumptions (read only). Use when the user asks how likely the finish date is, for a risk analysis, a confidence level, a schedule contingency or the effect of risk events."
 ---
 <!-- p6mcp skill: written by P6 MCP Settings, overwritten on the next install -->
 <!-- p6mcp files: ["reference/report.md", "reference/checks.md", "reference/spec.json", "reference/fields.md", "reference/example.md"] -->
@@ -11,6 +11,8 @@ Inputs (take them from the user's message; ask for a required one that is missin
 - project: Project ID as shown in P6
 - iterations: Monte Carlo iterations (100 to 5000) (default 1000)
 - seed: Random seed: the same seed gives the same result (default 1)
+- risks: Optional risk events: for each, an id, a name, a probability (0 to 1 or a percent) and the days it adds when it fires (a number, or min, likely and max) to some activities (Activity IDs, a WBS code, or an activity code value) (may be empty)
+- correlations: Optional groups of activities whose durations move together: for each, a coefficient from 0 to 1 and the activities (Activity IDs, a WBS code, or an activity code value) (may be empty)
 
 Schedule risk of project <project>: a Monte Carlo simulation of <iterations> iterations (seed <seed>) on this server's CPM engine gives the finish dates at p10, p50, p80 and p90, the chance to finish on time, the p80 buffer, the milestones and the activities most often on the critical path. Read only: nothing is written to the database.
 
@@ -24,7 +26,8 @@ This skill gives you every figure: you copy fields, you never compute them.
 Calls, in this order. Each call is one page: the report shows that page and says when there are more,
 so do not read further pages.
 1. cv = p6_cpm_validate(project="<project>", limit=5): the engine against the last F9: the simulation runs on it.
-2. rk = p6_schedule_risk(project="<project>", iterations=<iterations>, seed=<seed>, limit=15): Monte Carlo: finish percentiles, chances, milestones, drivers, weeks.
+2. rk = p6_schedule_risk(project="<project>", iterations=<iterations>, seed=<seed>, risks=<the risk events>, correlations=<the correlation groups>, limit=15): Monte Carlo: finish percentiles, chances, milestones, drivers, weeks, risk events, correlations. <the correlation groups> is a JSON value you build from the argument correlations as this skill says (never its text). <the risk events> is a JSON value you build from the argument risks as this skill says (never its text).
+Leave out an argument whose value is empty (correlations, risks).
 
 Write the report:
 1. Start from reference/report.md. Replace each slot placeholder (a slot name in curly braces) by the field
@@ -60,6 +63,15 @@ For this skill:
   another seed only when the user asks.
 - Other ranges (by Activity ID, WBS or activity code, or three-point estimates in UDFs) are arguments of
   p6_schedule_risk: use them only when the user gives the ranges, and say which were used.
+- Risk events and correlations are used only when the user gives them (risks, correlations); without them
+  leave both keys out of the call. Build them as JSON lists of objects, with the user's values only:
+  1. The risk events: one object per event, with the keys id (a short text such as R1, or the P6 Risk ID),
+     name, probability (a number from 0 to 1: 30 % is 0.3) and impact. impact holds add_days (a number of
+     days of each activity's calendar, or an object with min, likely and max; negative for an opportunity)
+     and one selector: task_codes (a list of Activity IDs), wbs (a WBS code) or code_type with code_value.
+  2. The correlation groups: one object per group, with the keys coefficient (0 to 1) and one selector:
+     task_codes, wbs, or code_type with code_value. An activity in two groups stays in the first.
+  When a probability, an impact or a selector is missing, ask before the calls.
 
 Reference files in this skill's folder (read the ones the steps need):
 - reference/report.md

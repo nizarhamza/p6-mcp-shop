@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-27T15:56:06Z",
+  "generated_at": "2026-11-30T08:41:15Z",
   "skills": [
     {
       "schema": 1,
@@ -259,20 +259,41 @@
       "kind": "p6mcp-skill",
       "name": "schedule-risk",
       "title": "Schedule risk (Monte Carlo)",
-      "description": "Monte Carlo schedule risk of a P6 project on this server's CPM engine: finish dates at p10, p50, p80 and p90, the chance to finish on time, the p80 buffer, milestones, the activities that drive the finish most often and the assumptions (read only). Use when the user asks how likely the finish date is, for a risk analysis, a confidence level or a schedule contingency.",
+      "description": "Monte Carlo schedule risk of a P6 project on this server's CPM engine: finish dates at p10, p50, p80 and p90, the chance to finish on time, the p80 buffer, milestones, the activities that drive the finish most often, optional risk events and correlated durations, and the assumptions (read only). Use when the user asks how likely the finish date is, for a risk analysis, a confidence level, a schedule contingency or the effect of risk events.",
       "tools": [
         "p6_cpm_validate",
         "p6_list_projects",
         "p6_schedule_risk"
       ],
       "writes": false,
-      "min_app_version": "1.10.0",
+      "min_app_version": "3.6.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-11-12T16:51:42Z",
+      "version": 3,
+      "published_at": "2026-11-30T08:41:15Z",
       "core": true,
-      "sha256": "6236cf4045502f7d74d0a12fd589b4895f3e83f84e6b63243409b10896cec67f"
+      "sha256": "bc2ab24cc4a94e983a90a00b4d933827f3b85b200e3f3d2fecbbff62d6df056b"
+    },
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
+      "name": "time-impact-analysis",
+      "title": "Time impact analysis (fragnet)",
+      "description": "Time impact analysis of a delay event on a P6 project: the event is a fragnet of new activities linked to existing ones, inserted in memory by this server's CPM engine (the database is never written); reports the fragnet activities' dates and float, the delay to the project finish and to the milestones, the driving path from the fragnet to the finish and the assumptions (open ends, DCMA before and after). Use when the user asks for a time impact analysis, a fragnet, or the effect of a delay event or a change on the finish.",
+      "tools": [
+        "p6_add_activities",
+        "p6_cpm_validate",
+        "p6_list_projects",
+        "p6_schedule_whatif"
+      ],
+      "writes": true,
+      "min_app_version": "3.6.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-11-30T08:41:15Z",
+      "core": true,
+      "sha256": "b33597cbc470dbb9db7ce7d5116604c08d0d51ab8614a48315c160c67389d2db"
     },
     {
       "schema": 1,
