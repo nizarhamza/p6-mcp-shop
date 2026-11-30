@@ -114,4 +114,4 @@ No open end: every fragnet activity has a predecessor and a successor.
 Nothing was changed in P6: the fragnet exists only in this calculation.
 
 1. Record the fragnet as analysed (the edits above, the data date and the impact) with the delay event, so the analysis can be repeated and reviewed.
-2. To put the fragnet into the schedule, work on a copy of the project first: add the activities and their links in P6 (or ask for p6_add_activities, applied only after a dry run and your explicit yes), reschedule the copy in P6 (F9) and compare its finish with this analysis before changing the live project.
+2. To put the fragnet into the schedule, work on a copy of the project first: add the activities and their links in P6 (or ask the AI to add them with the MCP tool for new activities when edits are allowed, applied only after a dry run and your explicit yes), reschedule the copy in P6 (F9) and compare its finish with this analysis before changing the live project.

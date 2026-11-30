@@ -58,8 +58,9 @@ Write the report:
 For this skill:
 - The finish change is the delta field of the what-if: never work it out from two dates.
 
-Nothing is changed in P6. To make the delay real, the user edits the activity in P6 (or with
-p6_update_activity after their explicit yes) and reschedules (F9).
+Nothing is changed in P6. To make the delay real, the user edits the activity in P6 (or with the MCP
+tool that updates activities when edits are allowed, after their explicit yes) and reschedules (F9). This
+skill itself only reads.
 
 Reference files in this skill's folder (read the ones the steps need):
 - reference/report.md

@@ -62,8 +62,8 @@ Check column, in the order returned; the weighted table one row per key of hc.we
 with both counts twice.
 
 Fixes: the report only proposes them. Do not call a write tool in this skill. If the user then asks to
-apply one, use the matching tool as a dry run first (p6_add_relationships with the items of a dangling
-suggestion, p6_delete_relationships with the task_pred_id of a redundant link from rd), show its plan,
+apply one, use the matching relationship edit tool as a dry run first (add relationships with the items of
+a dangling suggestion, delete relationships by the task_pred_id of a redundant link from rd), show its plan,
 and apply it only after the user's explicit yes to that plan. Then ask the user to open P6, press F9
 and run this audit again.
 
