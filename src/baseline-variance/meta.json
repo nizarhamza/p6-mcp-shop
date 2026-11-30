@@ -6,6 +6,6 @@
     {"name": "project", "description": "Project ID as shown in P6", "default": null},
     {"name": "baseline", "description": "Project ID of the baseline or project to compare with (empty: the project baseline)", "default": ""}
   ],
-  "min_app_version": "1.9.0",
+  "min_app_version": "4.0.0",
   "example_args": {"project": "DEMO-SS225"}
 }

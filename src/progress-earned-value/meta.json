@@ -7,6 +7,6 @@
     {"name": "baseline", "description": "Project ID of the baseline (empty: the project baseline)", "default": ""},
     {"name": "period", "description": "S-curve period: month or week", "default": "month"}
   ],
-  "min_app_version": "3.5.0",
+  "min_app_version": "4.0.0",
   "example_args": {"project": "DEMO-SS225"}
 }

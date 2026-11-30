@@ -1,0 +1,90 @@
+{
+"spec": 1,
+"steps": [
+{"id": "act", "tool": "p6_get_activity", "args": {"project": "{project}", "task_code": "{task_code}"}, "why": "the activity: status, dates, float, calendar, constraint, link counts"},
+{"id": "pred", "tool": "p6_get_relationships", "args": {"project": "{project}", "task_code": "{task_code}", "direction": "pred", "limit": 20}, "why": "its predecessors"},
+{"id": "succ", "tool": "p6_get_relationships", "args": {"project": "{project}", "task_code": "{task_code}", "direction": "succ", "limit": 20}, "why": "its successors"},
+{"id": "drv", "tool": "p6_driving_path", "args": {"project": "{project}", "activity": "{task_code}", "limit": 15}, "why": "the predecessors that drive its early dates and what starts each chain"},
+{"id": "fo", "tool": "p6_float_origin", "args": {"project": "{project}", "task_code": "{task_code}", "limit": 15}, "optional": true, "why": "the successors that set its late dates, up to the source of its float"}
+],
+"slots": {
+"data_date": {"step": "act", "path": "schedule_state.data_date", "format": "date", "meaning": "data date"},
+"last_f9": {"step": "act", "path": "schedule_state.last_schedule_date", "format": "datetime", "meaning": "last schedule run (F9) in P6"},
+"stale": {"step": "act", "path": "schedule_state.stale", "format": "flag", "meaning": "changed by this server after the last F9"},
+"act_name": {"step": "act", "path": "task_name", "format": "text", "meaning": "activity name"},
+"act_type": {"step": "act", "path": "task_type", "format": "text", "meaning": "activity type"},
+"act_status": {"step": "act", "path": "status_code", "format": "text", "meaning": "activity status"},
+"act_wbs": {"step": "act", "path": "wbs_name", "format": "text", "meaning": "WBS node name"},
+"act_calendar": {"step": "act", "path": "calendar.name", "format": "text", "meaning": "calendar name"},
+"act_cstr": {"step": "act", "path": "cstr_label", "format": "text", "none": "none", "meaning": "primary constraint"},
+"act_cstr_date": {"step": "act", "path": "cstr_date", "format": "date", "none": "none", "meaning": "primary constraint date"},
+"act_actual_start": {"step": "act", "path": "act_start_date", "format": "date", "none": "not started", "meaning": "actual start"},
+"act_es": {"step": "act", "path": "early_start_date", "format": "date", "meaning": "early start"},
+"act_ef": {"step": "act", "path": "early_end_date", "format": "date", "meaning": "early finish"},
+"act_ls": {"step": "act", "path": "late_start_date", "format": "date", "meaning": "late start"},
+"act_lf": {"step": "act", "path": "late_end_date", "format": "date", "meaning": "late finish"},
+"act_rem_d": {"step": "act", "path": "rem_dur_d", "format": "n1", "unit": "d", "meaning": "remaining duration"},
+"act_tf": {"step": "act", "path": "total_float_d", "format": "n1", "unit": "d", "meaning": "total float"},
+"act_ff": {"step": "act", "path": "free_float_d", "format": "n1", "unit": "d", "meaning": "free float"},
+"act_longest": {"step": "act", "path": "driving_path_flag", "format": "text", "meaning": "on the longest path (Y or N)"},
+"n_pred": {"step": "act", "path": "predecessor_count", "format": "int", "unit": "count", "meaning": "predecessors"},
+"n_succ": {"step": "act", "path": "successor_count", "format": "int", "unit": "count", "meaning": "successors"},
+"lag_basis": {"step": "pred", "path": "lag_rule.basis", "format": "text", "meaning": "calendar that converts lag days"},
+"fo_error": {"step": "fo", "path": "error", "format": "text", "meaning": "why the float origin failed (null: it worked)"},
+"origin_type": {"step": "fo", "path": "origin.type", "format": "text", "meaning": "source of the late dates"},
+"origin_activity": {"step": "fo", "path": ["origin.task_code", "origin.task_name"], "format": "id_name", "meaning": "activity at the source (null: several sources)"},
+"origin_date": {"step": "fo", "path": "origin.date", "format": "date", "meaning": "date at the source"},
+"must_finish": {"step": "fo", "path": "must_finish", "format": "date", "none": "none", "meaning": "project must finish by date"},
+"project_finish": {"step": "fo", "path": "project_finish", "format": "date", "meaning": "project finish of the last F9"},
+"explanation": {"step": "fo", "path": "explanation", "format": "text", "meaning": "the float origin in words"}
+},
+"tables": {
+"preds": {"step": "pred", "rows": "rows", "cap": 20, "noun": "predecessors", "empty": "No predecessor: an open start.", "meaning": "By project, Activity ID, type.", "columns": [
+{"key": "activity", "head": "Predecessor", "path": ["other_code", "other_name"], "format": "id_name"},
+{"key": "project", "head": "Project", "path": "other_project", "format": "text"},
+{"key": "type", "head": "Type", "path": "type", "format": "text"},
+{"key": "lag", "head": "Lag (d)", "path": "lag_d", "format": "n1", "unit": "d"}]},
+"succs": {"step": "succ", "rows": "rows", "cap": 20, "noun": "successors", "empty": "No successor: an open end.", "meaning": "By project, Activity ID, type.", "columns": [
+{"key": "activity", "head": "Successor", "path": ["other_code", "other_name"], "format": "id_name"},
+{"key": "project", "head": "Project", "path": "other_project", "format": "text"},
+{"key": "type", "head": "Type", "path": "type", "format": "text"},
+{"key": "lag", "head": "Lag (d)", "path": "lag_d", "format": "n1", "unit": "d"}]},
+"drivers": {"step": "drv", "rows": "rows", "cap": 15, "noun": "activities", "empty": "No driving predecessor.", "meaning": "Level 0 = the activity, then its open driving predecessors.", "columns": [
+{"key": "level", "head": "Level", "path": "level", "format": "int"},
+{"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+{"key": "es", "head": "Early start", "path": "early_start", "format": "date"},
+{"key": "ef", "head": "Early finish", "path": "early_finish", "format": "date"},
+{"key": "tf", "head": "Total float (d)", "path": "total_float_d", "format": "n1", "unit": "d"},
+{"key": "succ", "head": "Drives", "path": ["successor", "successor_name"], "format": "id_name"},
+{"key": "link", "head": "Link", "path": "type", "format": "text"},
+{"key": "lag", "head": "Lag (d)", "path": "lag_d", "format": "n1", "unit": "d"}]},
+"roots": {"step": "drv", "rows": "drivers_at_root", "cap": 10, "noun": "chain starts", "empty": "No chain start found.", "meaning": "What starts each driving chain.", "columns": [
+{"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+{"key": "type", "head": "Starts from", "path": "type", "format": "text"},
+{"key": "date", "head": "Date", "path": "date", "format": "date"}]},
+"gaps": {"step": "fo", "rows": "successor_gaps", "cap": 10, "noun": "successor links", "empty": "No successor link.", "meaning": "Late gap of each successor link, smallest first: 0 = it sets the late dates.", "columns": [
+{"key": "succ", "head": "Successor", "path": ["successor", "successor_name"], "format": "id_name"},
+{"key": "type", "head": "Type", "path": "type", "format": "text"},
+{"key": "lag", "head": "Lag (d)", "path": "lag_d", "format": "n1", "unit": "d"},
+{"key": "gap", "head": "Late gap (d)", "path": "gap_d", "format": "n1", "unit": "d"}]},
+"chain": {"step": "fo", "rows": "rows", "cap": 15, "noun": "activities", "empty": "No activity in the chain.", "meaning": "Level 0 = the activity, then the successors that set the late dates, by level.", "columns": [
+{"key": "level", "head": "Level", "path": "level", "format": "int"},
+{"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+{"key": "ls", "head": "Late start", "path": "late_start", "format": "date"},
+{"key": "lf", "head": "Late finish", "path": "late_finish", "format": "date"},
+{"key": "tf", "head": "Total float (d)", "path": "total_float_d", "format": "n1", "unit": "d"},
+{"key": "by", "head": "Controlled by", "path": ["controlled_by.0.successor", "controlled_by.0.successor_name"], "format": "id_name", "none": "source"},
+{"key": "link", "head": "Link", "path": "controlled_by.0.type", "format": "text", "none": ""},
+{"key": "lag", "head": "Lag (d)", "path": "controlled_by.0.lag_d", "format": "n1", "unit": "d", "none": ""}]}
+},
+"checks": [
+{"equal": ["act.schedule_state.data_date", "drv.data_date", "drv.schedule_state.data_date"], "text": "data date: activity, driving path"},
+{"equal": ["act.schedule_state.data_date", "fo.schedule_state.data_date"], "text": "data date: activity, float origin"},
+{"equal": ["act.predecessor_count", "pred.total"], "text": "predecessors: activity, relationships"},
+{"equal": ["act.successor_count", "succ.total"], "text": "successors: activity, relationships"},
+{"equal": ["act.total_float_d", "drv.target.total_float_d"], "text": "total float: activity, driving path"},
+{"equal": ["act.total_float_d", "fo.activity.total_float_d"], "text": "total float: activity, float origin"},
+{"equal": ["act.early_end_date", "drv.target.early_finish"], "text": "early finish: activity, driving path"},
+{"equal": ["act.late_end_date", "fo.activity.late_finish"], "text": "late finish: activity, float origin"}
+]
+}

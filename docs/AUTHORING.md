@@ -2,7 +2,16 @@
 
 Core skills are the P6 skills the maintainer writes and MCP for Primavera P6 (called P6 MCP before 2.0) 1.9.0
 and later installs on first start (the names in `core.json`). Each one lives in `src/<name>/`;
-`python tools/catalog.py build` turns it into the published folder `skills/<name>/`. Shared skills (from the
+`python tools/catalog.py build` turns it into the published folder `v4/skills/<name>/` (the folder and index the
+pinned app reads: `shop.SKILLS`, `shop.INDEX`; 4.0 reads `v4/`, and the root `skills/` and `index.json` stay the
+frozen 3.x catalog). Since 4.0 every source needs MCP for Primavera P6 4.0.0 (`min_app_version`): the calls use
+the 4.0 names (`activity`, `limit`, status and activity type names) and the brief rows.
+
+Brief rows (4.0): the tools leave null values out of their rows. The harness runs each call that has `detail`
+twice, as the skill asks and with `detail="full"`: a slot or column path that the brief result lacks but the full
+one has is null; a path neither has is a mistake and fails the build. A field under a part that holds only `error`
+(such as `compare` of `p6_health_check` when there is no earlier snapshot) is null, a table on such a part is left
+out, and a path ending in `error` is null when the part worked. Shared skills (from the
 Share a P6 skill issue form) keep their own path: see the README.
 
 ## The accuracy contract

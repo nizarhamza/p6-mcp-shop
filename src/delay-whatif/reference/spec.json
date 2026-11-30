@@ -2,7 +2,7 @@
   "spec": 1,
   "steps": [
     {"id": "act", "tool": "p6_get_activity", "args": {"project": "{project}", "task_code": "{task_code}"}, "why": "the activity today"},
-    {"id": "drv", "tool": "p6_driving_path", "args": {"project": "{project}", "target": "{task_code}", "limit": 15}, "why": "what drives it"},
+    {"id": "drv", "tool": "p6_driving_path", "args": {"project": "{project}", "activity": "{task_code}", "limit": 15}, "why": "what drives it"},
     {"id": "fo", "tool": "p6_float_origin", "args": {"project": "{project}", "task_code": "{task_code}", "limit": 10}, "optional": true, "why": "where its total float comes from"},
     {"id": "wi", "tool": "p6_schedule_whatif", "args": {"project": "{project}", "edits": [{"op": "duration", "task_code": "{task_code}", "add_remaining_days": "{delay_days}"}], "limit": 15}, "why": "the delay applied in memory"}
   ],

@@ -121,8 +121,9 @@ def same(got, want, form: str):
     import golden
     if callable(want):
         return None if want(got) else f"{got!r} does not satisfy {want!r}"
-    if form == "id_name":
-        return None if tuple(got) == tuple(want) else f"{tuple(got)!r} != {tuple(want)!r}"
+    if form == "id_name":  # a pair a brief row leaves out entirely reads as null: None and (None, None) agree
+        got, want = tuple(got or (None, None)), tuple(want or (None, None))
+        return None if got == want else f"{got!r} != {want!r}"
     nums = (int, float)
     if isinstance(got, nums) and isinstance(want, nums) and not isinstance(got, bool) and not isinstance(want, bool):
         if abs(got - want) > TOL + 1e-9 * abs(want):

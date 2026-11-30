@@ -2,7 +2,7 @@
 "spec": 1,
 "steps": [
 {"id": "sum", "tool": "p6_project_summary", "args": {"project": "{project}"}, "why": "progress, cost, finish, baseline"},
-{"id": "prog", "tool": "p6_progress_check", "args": {"project": "{project}", "sample_size": 5}, "why": "out of sequence, status checks"},
+{"id": "prog", "tool": "p6_progress_check", "args": {"project": "{project}", "limit": 5}, "why": "out of sequence, status checks"},
 {"id": "cp", "tool": "p6_critical_path", "args": {"project": "{project}", "fields": ["task_name", "status_code", "early_start_date", "early_end_date", "rem_dur_d", "total_float_d"], "limit": 15}, "why": "critical activities"},
 {"id": "la", "tool": "p6_lookahead", "args": {"project": "{project}", "weeks": "{weeks}", "critical_only": true, "fields": ["task_name", "total_float_d"], "limit": 20}, "why": "critical look-ahead"},
 {"id": "cmp", "tool": "p6_compare_projects", "args": {"project": "{project}", "section": "activities", "min_variance_days": 5, "limit": 15}, "optional": true, "why": "slippage against the baseline"},

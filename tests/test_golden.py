@@ -24,14 +24,14 @@ def test_source_has_no_problem(name, demo):
 def test_skills_folder_is_the_build_of_src(name, rendered):
     """skills/<name> holds what build writes: same template, same reference files, example.md = rendering."""
     skill, text, _results, _raw, _args = rendered[name]
-    with open(os.path.join(ROOT, "skills", name, "p6mcp.json"), encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, *catalog.SKILLS.split("/"), name, "p6mcp.json"), encoding="utf-8") as fh:
         meta = json.load(fh)
     item = catalog.core_item(skill, text)
     assert meta["template"] == item["template"], "template.md changed: run python tools/catalog.py build"
     assert meta["files"] == item["files"], "a reference file changed: run python tools/catalog.py build"
-    with open(os.path.join(ROOT, "skills", name, "reference", "example.md"), encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, *catalog.SKILLS.split("/"), name, "reference", "example.md"), encoding="utf-8") as fh:
         assert fh.read() == text
-    with open(os.path.join(ROOT, "skills", name, "SKILL.md"), encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, *catalog.SKILLS.split("/"), name, "SKILL.md"), encoding="utf-8") as fh:
         assert fh.read() == skills.skill_md(skills.from_config(meta))
     assert skills.check_skill(item, strict=True) == []
     assert len(item["template"]) <= skills.MAX_TEXT and len(item["files"]) <= skills.MAX_FILES

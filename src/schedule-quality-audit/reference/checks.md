@@ -9,10 +9,10 @@
 
 - schedule_state.stale is true: keep the warning block, first in the report.
 - hc.baseline is null: keep the "No baseline" block; missed_tasks and bei show "not evaluated".
-- tr failed: keep the "No trend" block and leave the trend table out. A tr.error saying the project "has 1
-  health snapshot(s)" (or 0) is the no-previous-audit case: the snapshot this audit just saved is the only
-  one, and the block says all there is to say. Any other tr.error: repeat it after that block. Never work out
-  a trend yourself.
+- hc.compare.error is set (the comparison could not be made): keep the "No trend" block and leave the trend
+  table out. An error saying the project "has 1 health snapshot(s)" (or 0) is the no-previous-audit case: the
+  snapshot this audit just saved is the only one, and the block says all there is to say. Any other
+  hc.compare.error: repeat it after that block. Never work out a trend yourself.
 - A check whose pass is null is written "not evaluated", never pass or fail.
 - cv.trusted is false: keep the warning that the engine does not reproduce the last F9 (the critical path test
   relies on it).

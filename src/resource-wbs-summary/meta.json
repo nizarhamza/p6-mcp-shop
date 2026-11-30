@@ -6,6 +6,6 @@
     {"name": "project", "description": "Project ID as shown in P6", "default": null},
     {"name": "wbs_level", "description": "WBS level of the WBS table (1 = the level below the project node)", "default": "1"}
   ],
-  "min_app_version": "1.9.0",
+  "min_app_version": "4.0.0",
   "example_args": {"project": "DEMO-SS225"}
 }

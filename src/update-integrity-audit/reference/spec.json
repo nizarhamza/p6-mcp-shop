@@ -1,7 +1,7 @@
 {
 "spec": 1,
 "steps": [
-{"id": "ui", "tool": "p6_update_integrity", "args": {"project": "{project}", "other": "{previous}", "sample_size": 10}, "why": "every flag: count, up to 10 rows"},
+{"id": "ui", "tool": "p6_update_integrity", "args": {"project": "{project}", "other": "{previous}", "limit": 10}, "why": "every flag: count, up to 10 rows"},
 {"id": "cmp", "tool": "p6_compare_projects", "args": {"project": "{project}", "other": "{previous}", "section": "activities", "limit": 1}, "why": "both data dates again (cross-check)"},
 {"id": "cal", "tool": "p6_calendar_check", "args": {"project": "{project}", "limit": 10}, "why": "calendars used: holiday gaps, work weeks, hours per day"}
 ],

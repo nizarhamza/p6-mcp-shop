@@ -13,7 +13,7 @@ so do not read further pages.
 
 [rules]
 
-For this skill: the DCMA and trend tables have one row per key of hc.checks and tr.checks, the key in the
+For this skill: the DCMA and trend tables have one row per key of hc.checks and hc.compare.checks, the key in the
 Check column, in the order returned; the weighted table one row per key of hc.weighted_score.checks; the calendar check table one row per key of
 cal.counts. The dangling count adds open starts and open finishes: an activity
 with both counts twice.

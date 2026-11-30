@@ -7,13 +7,13 @@
     {"name": "fragnet", "description": "The delay event: each new activity (a new Activity ID, name, duration in days, type: task, start milestone or finish milestone) and each link (predecessor, successor, type FS, SS, FF or SF, lag in days) to existing activities or to each other", "default": null, "builds": "the fragnet edits"},
     {"name": "milestones", "description": "Activity IDs of the milestones to compare, separated by commas (empty: every open milestone)", "default": ""}
   ],
-  "min_app_version": "3.6.0",
+  "min_app_version": "4.0.0",
   "example_args": {
     "project": "DEMO-SS225",
     "fragnet": [
-      {"op": "add_activity", "task_code": "TIA-1000", "task_name": "225 kV GIS rework after a failed factory test", "original_days": 30, "task_type": "TT_Task"},
-      {"op": "add_activity", "task_code": "TIA-1010", "task_name": "225 kV GIS repeat factory acceptance test", "original_days": 5, "task_type": "TT_Task"},
-      {"op": "add_activity", "task_code": "TIA-1020", "task_name": "225 kV GIS factory test passed", "task_type": "TT_FinMile"},
+      {"op": "add_activity", "task_code": "TIA-1000", "task_name": "225 kV GIS rework after a failed factory test", "original_days": 30, "task_type": "task"},
+      {"op": "add_activity", "task_code": "TIA-1010", "task_name": "225 kV GIS repeat factory acceptance test", "original_days": 5, "task_type": "task"},
+      {"op": "add_activity", "task_code": "TIA-1020", "task_name": "225 kV GIS factory test passed", "task_type": "finish_milestone"},
       {"op": "add_link", "predecessor_code": "PRC-GIS225-1050", "successor_code": "TIA-1000", "rel_type": "FS"},
       {"op": "add_link", "predecessor_code": "TIA-1000", "successor_code": "TIA-1010", "rel_type": "FS"},
       {"op": "add_link", "predecessor_code": "TIA-1010", "successor_code": "TIA-1020", "rel_type": "FS"},

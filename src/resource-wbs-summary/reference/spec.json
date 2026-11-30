@@ -3,9 +3,9 @@
   "steps": [
     {"id": "res", "tool": "p6_resource_summary", "args": {"project": "{project}", "limit": 10},
      "why": "quantities and costs per resource, totals"},
-    {"id": "wbs", "tool": "p6_group_summary", "args": {"project": "{project}", "by": "wbs", "wbs_level": "{wbs_level}", "limit": 30},
+    {"id": "wbs", "tool": "p6_group_summary", "args": {"project": "{project}", "by": "wbs", "wbs_level": "{wbs_level}", "include_completed": true, "limit": 30},
      "why": "activities and units per WBS node, totals, data date"},
-    {"id": "status", "tool": "p6_group_summary", "args": {"project": "{project}", "by": "status", "limit": 10},
+    {"id": "status", "tool": "p6_group_summary", "args": {"project": "{project}", "by": "status", "include_completed": true, "limit": 10},
      "why": "activities and units per status"}
   ],
   "slots": {

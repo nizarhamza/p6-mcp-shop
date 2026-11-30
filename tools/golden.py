@@ -98,14 +98,16 @@ WRITE_RULES = """Write the report:
    the line "Showing the first <returned> of <total> <noun>." (returned and total of that call). A table
    built from another list or dict of the call (weeks, paths, roots, causes, counts...) ends with "Only the
    first <cap> <noun> are shown." when that list is longer than the cap, and never with a Showing line. An
-   empty list gives the table's empty text; a call that failed or was skipped gives no table.
+   empty list gives the table's empty text; a call that failed or was skipped gives no table, and so does a
+   list under a part of the result that holds only an error.
 3. Keep the lines between [if: slot] and [end if] only when the slot is true (true, a number other than 0,
    a text or list that is not empty, an ID - name whose ID is not null), the lines between [if not: slot]
    and [end if] only when it is not; remove the markers.
 4. Numbers: take the number as written in the result and round it, halves away from zero, to the decimals
    of its format (-104274.95 in n1 is -104,275.0); whole numbers and counts take a comma between thousands
    (1,227), also in the Showing lines. A null value is written as the slot's or column's none text, and so
-   is an ID - name whose ID is null.
+   is an ID - name whose ID is null. A field that a result or a row leaves out is null (the app leaves null
+   values out of its rows).
 5. Never add, subtract, divide, count rows or match rows of two results: a figure that is not a slot or a
    table cell is left out. Ignore the note fields of the tools unless a slot names them.
 6. Write the headings and sentences in the user's language; keep values, IDs, names and number formats
@@ -119,6 +121,9 @@ COLUMN_KEYS = {"key", "head", "path", "format", "unit", "none", "in_totals"}
 # never shown: the two-step write flow's token (a dry run only shows the plan); never passed: what applies it
 SECRET_FIELDS = {"confirmation_token", "token_expires_in_s", "confirmation_text_required", "next"}
 APPLY_ARGS = {"dry_run", "confirmation_token", "confirmation_text", "confirm"}
+
+
+FULL = "_full"  # key of a step result: the same call with detail='full' (see demo().call)
 
 
 class Missing(KeyError):
@@ -334,13 +339,20 @@ def _format_problems(where: str, d: dict) -> list[str]:
 
 def get(obj, path: str):
     """Value at a dotted path (keys, list indexes, -1 = the last; "" = obj itself); Missing when there is no such
-    field. A field under a null one is null (suggestion.reason when suggestion is null)."""
+    field. A field under a null one is null (suggestion.reason when suggestion is null), and so is a field under a
+    part that failed (an object holding only error: compare when p6_health_check cannot compare); a field error
+    that is not there is null (the part worked)."""
     cur = obj
-    for part in path.split(".") if path else []:
+    parts = path.split(".") if path else []
+    for i, part in enumerate(parts):
         if cur is None:
             return None
         if isinstance(cur, dict) and part in cur:
             cur = cur[part]
+        elif isinstance(cur, dict) and part == "error" and i == len(parts) - 1:
+            return None
+        elif isinstance(cur, dict) and set(cur) == {"error"}:
+            return None
         elif isinstance(cur, list) and re.fullmatch(r"-?\d+", part) and -len(cur) <= int(part) < len(cur):
             cur = cur[int(part)]  # -1 = the last item
         else:
@@ -402,8 +414,21 @@ def fmt(value, form: str, none: str = "n/a") -> str:
 
 
 def _cell(row, col: dict):
+    """The value of a column in a row; an id_name pair keeps a part a brief row leaves out as null (Missing only when
+    the row has neither part)."""
     p = col["path"]
-    return (get(row, p[0]), get(row, p[1])) if isinstance(p, list) else get(row, p)
+    if not isinstance(p, list):
+        return get(row, p)
+    vals, missing = [], None
+    for q in p:
+        try:
+            vals.append(get(row, q))
+        except Missing as e:
+            vals.append(None)
+            missing = e
+    if missing is not None and all(v is None for v in vals):
+        raise missing
+    return tuple(vals)
 
 
 def numeric_args(meta: dict) -> set:
@@ -506,6 +531,9 @@ def _slot(res: dict, path):
     except Missing:
         if path == "error":
             return None
+        if res.get(FULL) is not None:
+            get(res[FULL], path)  # Missing there too: no such field (a mistake), else a null the brief result left out
+            return None
         raise
 
 
@@ -513,9 +541,22 @@ def slot_values(spec: dict, results: dict) -> dict:
     return {name: _slot(results[sl["step"]], sl["path"]) for name, sl in spec.get("slots", {}).items()}
 
 
+def failed_part(res, path: str) -> bool:
+    """True when the list of a table sits under a part that failed (an object holding only error, such as compare
+    when p6_health_check cannot compare): the table is left out, as for a failed call."""
+    cur = res
+    for part in path.split(".") if path else []:
+        if isinstance(cur, dict) and set(cur) == {"error"}:
+            return True
+        if not isinstance(cur, dict) or part not in cur:
+            return False
+        cur = cur[part]
+    return isinstance(cur, dict) and set(cur) == {"error"}
+
+
 def _source(tb: dict, res: dict) -> tuple[list, bool]:
     """(rows of a table, more items than its cap in a list that is not paged)."""
-    if res.get("_failed"):
+    if res.get("_failed") or failed_part(res, tb["rows"]):
         return [], False
     rows = get(res, tb["rows"])
     if isinstance(rows, dict):
@@ -525,6 +566,25 @@ def _source(tb: dict, res: dict) -> tuple[list, bool]:
     if tb.get("filter"):
         rows = [r for r in rows if get(r, tb["filter"])]
     return rows[:tb["cap"]], tb["rows"] != "rows" and len(rows) > tb["cap"]
+
+
+def _in_full(tb: dict, res: dict, col: dict) -> bool:
+    """A column that no row of a brief result has, but a row of the same call with detail='full' has: null in every
+    row (the brief rows left it out), not a mistake."""
+    full = res.get(FULL)
+    if full is None:
+        return False
+    try:
+        rows = _source(tb, full)[0]
+    except Missing:
+        return False
+    for r in rows:
+        try:
+            _cell(r, col)
+            return True
+        except Missing:
+            continue
+    return False
 
 
 def table_rows(spec: dict, results: dict) -> dict:
@@ -545,7 +605,7 @@ def table_rows(spec: dict, results: dict) -> dict:
                     found = True
                 except Missing as e:
                     row[c["key"]], missing = None, e
-            if missing is not None and not found:
+            if missing is not None and not found and not _in_full(tb, res, c):
                 raise Missing(f"table {name}: {missing}")
         if rows and tb.get("totals"):
             tot = get(res, tb["totals"]["path"])
@@ -564,7 +624,7 @@ def check_results(spec: dict, results: dict) -> list[str]:
         refs = [_ref(r) for r in chk["equal"]]
         if any(results[s].get("_failed") for s, _p in refs):
             continue
-        vals = [get(results[s], p) for s, p in refs]
+        vals = [_slot(results[s], p) for s, p in refs]
         if any(v != vals[0] for v in vals[1:]):
             pairs = ", ".join(f"{r}={v!r}" for r, v in zip(chk["equal"], vals, strict=True))
             errs.append(f"check failed: {chk['text']} ({pairs})")
@@ -574,8 +634,8 @@ def check_results(spec: dict, results: dict) -> list[str]:
 # ----------------------------------------------------------------- rendering
 
 def render_table(tb: dict, rows: list[dict], res: dict, overflow: bool = False) -> list[str]:
-    if res.get("_failed"):
-        return []  # the call failed (optional) or was skipped: an [if: ...error] block says why
+    if res.get("_failed") or failed_part(res, tb["rows"]):
+        return []  # the call (or the part of it) failed, or was skipped: an [if: ...error] block says why
     if not rows:
         return [tb["empty"]]
     cols = tb["columns"]
@@ -804,9 +864,14 @@ def demo() -> dict:
     s = make_demo.server()
     force_english(s)
 
-    def call(tool: str, **kw):
-        return s.REGISTERED[tool](**kw)
     params = {t: set(inspect.signature(f).parameters) for t, f in s.REGISTERED.items()}
+
+    def call(tool: str, **kw):
+        res = s.REGISTERED[tool](**kw)
+        if "detail" in params.get(tool, ()) and "detail" not in kw and isinstance(res, dict):
+            res = dict(res)  # 4.0 rows are brief by default: keep the full shape to tell a null from a mistake
+            res[FULL] = s.REGISTERED[tool](**kw, detail="full")
+        return res
     keep = {os.path.basename(p) for p in (db, info[make_demo.PROJ], info[make_demo.PROJ_BL])}
     _DEMO.update(server=s, db=db, work=work, call=call, params=params, info=info, make_demo=make_demo, keep=keep,
                  log=_log_files(work), backups=sorted(_backup_names(work)), renamed={})

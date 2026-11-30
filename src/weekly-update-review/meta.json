@@ -7,6 +7,6 @@
     {"name": "weeks", "description": "Weeks of the critical look-ahead window from the data date", "default": "3"},
     {"name": "previous", "description": "Project ID of the previous update (empty: no comparison with it)", "default": ""}
   ],
-  "min_app_version": "3.5.0",
+  "min_app_version": "4.0.0",
   "example_args": {"project": "DEMO-SS225", "previous": "DEMO-SS225_PREV"}
 }
