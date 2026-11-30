@@ -80,7 +80,8 @@ Primavera P6 checkout.
 A skill of `src/` whose name is not in `core.json` is built, tested and published the same way, but it is a
 shop skill: the app lists it on the Skill shop page and the user installs it (no `"core": true` in
 `index.json`, not bundled). Since 3.8.0 of the catalog: activity-logic-trace and lookahead-export; since the
-pin to app 3.8.0: calendar-review and edit-audit-trail.
+pin to app 3.8.0: calendar-review and edit-audit-trail; since the 4.0 catalog: schedule-fix-apply (writes: the
+dangling and redundant link fixes as two dry runs, applied on the user's yes) and monthly-progress-report.
 
 The version goes up by one only when the published content changes; a build with nothing new rewrites
 nothing, so `git status` stays clean (the check workflow fails otherwise). Built-in entries of older
@@ -137,7 +138,7 @@ why the markers are `[table: name]` and not HTML comments, and why tables use `|
     never a placeholder of `report.md` (show what the call echoes instead). `example_args` gives the value
     itself (a list or a dict, or JSON text); empty (default `""`) leaves the key out like any argument.
   - `"{=step.path}"` alone is a field of an earlier call's result (`"target": "{=late.rows.0.task_code}"`).
-    When it is null or missing, or that call failed, the step is skipped: its result is `{error}`.
+    When it is null, missing or an empty list, or that call failed, the step is skipped: its result is `{error}`.
   - Every key must be a parameter of the tool. `dry_run`, `confirmation_token`, `confirmation_text` and
     `confirm` are refused: a write tool (`p6_import_xer`) only runs as a dry run, and a skill applies a
     change only through prose in `template.md`, after the user's explicit yes.

@@ -1,0 +1,13 @@
+{
+  "name": "monthly-progress-report",
+  "title": "Monthly progress report",
+  "description": "Monthly progress report of a P6 project in one call list: progress % and earned value at the data date, cost indexes, the finish against the must finish date and the baseline, the monthly S-curve, the milestones against the baseline, the critical path, and the trend across the updates when they are given (read only). Use when the user asks for a monthly report, a monthly progress report or a month-end status of a project.",
+  "args": [
+    {"name": "project", "description": "Project ID as shown in P6", "default": null},
+    {"name": "baseline", "description": "Project ID of the baseline (empty: the project baseline)", "default": ""},
+    {"name": "updates", "description": "Project IDs of the earlier updates and this one, separated by commas, for the trend section (empty: no trend)", "default": ""}
+  ],
+  "min_app_version": "4.0.0",
+  "example_args": {"project": "DEMO-SS225", "updates": "DEMO-SS225_BL,DEMO-SS225_PREV,DEMO-SS225"},
+  "more_examples": [{"about": "without the trend section", "args": {"updates": ""}}]
+}

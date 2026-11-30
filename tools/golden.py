@@ -45,6 +45,7 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import sys
 import tempfile
 from decimal import ROUND_HALF_UP, Decimal
@@ -455,7 +456,7 @@ def call_args(step: dict, args: dict, numeric: set = frozenset(), results: dict 
     numeric argument; an empty one leaves its key out; alone as a list item, one item per value separated by
     commas: ["{updates}"] gives ["A", "B"]; a list whose items were all empty arguments leaves its key out;
     a built argument gives its JSON value, its items added when it is alone as a list item), "{=step.path}"
-    alone the field of an earlier result (null or missing: _Skip), other text has its {arg} fields replaced."""
+    alone the field of an earlier result (null, missing or an empty list: _Skip), other text has its {arg} fields replaced."""
     def fill(v):
         if isinstance(v, str):
             m = ARG_ONLY.fullmatch(v)
@@ -473,8 +474,8 @@ def call_args(step: dict, args: dict, numeric: set = frozenset(), results: dict 
                     val = get((results or {})[r.group(1)], r.group(2))
                 except (KeyError, Missing):
                     val = None
-                if val is None or (results or {}).get(r.group(1), {}).get("_failed"):
-                    raise _Skip(v)
+                if val is None or val == [] or (results or {}).get(r.group(1), {}).get("_failed"):
+                    raise _Skip(v)  # null, missing or an empty list: nothing to pass, the call is skipped
                 return val
             return SLOT_RE.sub(lambda mm: str(args.get(mm.group(1)) or ""), v)
         if isinstance(v, list):
@@ -721,8 +722,8 @@ def steps_text(spec: dict, numeric: set = frozenset(), optional: set = frozenset
         line = f"{i}. {st['id']} = {st['tool']}({', '.join(parts)}){why}"
         refs = sorted({(m.group(1), m.group(2)) for s in _strings(st["args"]) for m in REF_ONLY.finditer(s)})
         for step, path in refs:
-            line += (f". <{step}.{path}> is the field {path} of the result of {step}: when it is null or missing, "
-                     "skip this call (its fields are null)")
+            line += (f". <{step}.{path}> is the field {path} of the result of {step}: when it is null, missing or "
+                     "an empty list, skip this call (its fields are null)")
         for name in sorted({a for s in _strings(st["args"]) for a in SLOT_RE.findall(s) if a in built}):
             line += (f". <{built[name]}> is a JSON value you build from the argument {name} as this skill says "
                      "(never its text)")
@@ -949,15 +950,40 @@ def _setup_seed_edit_log() -> None:
     d["make_demo"].seed_edit_log()
 
 
+OPEN_FINISH_SQL = ("SELECT t.task_id FROM TASK t JOIN TASKPRED r ON r.pred_task_id = t.task_id JOIN PROJECT p ON "
+                   "p.proj_id = t.proj_id WHERE p.proj_short_name = 'DEMO-SS225' AND t.status_code = 'TK_NotStart' AND "
+                   "t.task_type = 'TT_Task' GROUP BY t.task_id HAVING COUNT(*) = 1 ORDER BY t.task_code LIMIT 1")
+
+
+def _setup_open_finish() -> None:
+    """A dangling end in DEMO-SS225: the only successor link (FS) of the first not started task with one successor
+    turned SS, so its finish drives nothing (p6_dangling suggests the matching FF of a ladder). The database is
+    changed: a copy is kept and the next reset_outputs puts it back."""
+    d = demo()
+    shutil.copyfile(d["db"], d["db"] + ".orig")
+    d["db_changed"] = True
+    con = sqlite3.connect(d["db"])
+    try:
+        tid = con.execute(OPEN_FINISH_SQL).fetchone()[0]
+        con.execute("UPDATE TASKPRED SET pred_type = 'PR_SS' WHERE pred_task_id = ?", (tid,))
+        con.commit()
+    finally:
+        con.close()
+
+
 # meta.json "golden_setup": what the demo needs before that skill's golden runs (only for that skill: the next
 # run's reset_outputs puts the demo back as build_db left it)
-SETUPS = {"seed_edit_log": _setup_seed_edit_log}
+SETUPS = {"seed_edit_log": _setup_seed_edit_log, "open_finish": _setup_open_finish}
 
 
 def reset_outputs() -> None:
     """Before each golden run: no health snapshot and no output file left by an earlier skill, the edit log
     and the backups as the build left them (the rendering never depends on the order skills run in)."""
     d = demo()
+    if d.get("db_changed"):  # a setup changed the database (open_finish): the copy goes back first
+        shutil.copyfile(d["db"] + ".orig", d["db"])
+        os.remove(d["db"] + ".orig")
+        d["db_changed"] = False
     shutil.rmtree(os.path.join(d["work"], "editlog", "health"), ignore_errors=True)
     for name in os.listdir(d["work"]):
         path = os.path.join(d["work"], name)

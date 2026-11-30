@@ -6,7 +6,7 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 
 1. ms = p6_milestones(project="{project}", baseline="{baseline}", limit=30): every milestone by date with its baseline date and variance, counts, baseline, must finish date.
 2. late = p6_milestones(project="{project}", baseline="{baseline}", open_only=true, order="variance", limit=10): open milestones, largest variance in working days first.
-3. drv = p6_driving_path(project="{project}", activity=<late.rows.0.task_code>, limit=15): driving predecessors of the open milestone with the largest variance. <late.rows.0.task_code> is the field rows.0.task_code of the result of late: when it is null or missing, skip this call (its fields are null).
+3. drv = p6_driving_path(project="{project}", activity=<late.rows.0.task_code>, limit=15): driving predecessors of the open milestone with the largest variance. <late.rows.0.task_code> is the field rows.0.task_code of the result of late: when it is null, missing or an empty list, skip this call (its fields are null).
 4. ct = p6_milestones(project="{project}", baseline="{baseline}", codes="{contract}", limit=20): the contract milestones given. Make this call only when <contract> is given; when it is empty, skip it (its fields are null).
 Leave out an argument whose value is empty (baseline, contract).
 

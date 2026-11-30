@@ -10,8 +10,8 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 4. rd = p6_redundant_links(project="{project}", limit=15): links that are candidates for removal.
 5. fa = p6_float_analysis(project="{project}"): total and free float distribution of the open activities.
 6. cal = p6_calendar_check(project="{project}", limit=10): calendars used: holiday gaps, work weeks, hours per day.
-7. fo_neg = p6_float_origin(project="{project}", task_code=<hc.checks.negative_float.worst.task_code>, limit=1): where the lowest negative float comes from. <hc.checks.negative_float.worst.task_code> is the field checks.negative_float.worst.task_code of the result of hc: when it is null or missing, skip this call (its fields are null).
-8. fo_high = p6_float_origin(project="{project}", task_code=<hc.checks.high_float.worst.task_code>, limit=1): where the highest float comes from. <hc.checks.high_float.worst.task_code> is the field checks.high_float.worst.task_code of the result of hc: when it is null or missing, skip this call (its fields are null).
+7. fo_neg = p6_float_origin(project="{project}", task_code=<hc.checks.negative_float.worst.task_code>, limit=1): where the lowest negative float comes from. <hc.checks.negative_float.worst.task_code> is the field checks.negative_float.worst.task_code of the result of hc: when it is null, missing or an empty list, skip this call (its fields are null).
+8. fo_high = p6_float_origin(project="{project}", task_code=<hc.checks.high_float.worst.task_code>, limit=1): where the highest float comes from. <hc.checks.high_float.worst.task_code> is the field checks.high_float.worst.task_code of the result of hc: when it is null, missing or an empty list, skip this call (its fields are null).
 
 ## Formats
 

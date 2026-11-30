@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T16:25:06Z",
+  "generated_at": "2026-11-30T16:38:32Z",
   "skills": [
     {
       "schema": 1,
@@ -239,10 +239,31 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 2,
+      "published_at": "2026-11-30T16:36:10Z",
       "core": true,
-      "sha256": "6128f4bd2cd8e86ec7a23f6ba6abecd75973515bed89a39e317f78614a95fa8e"
+      "sha256": "0e645df25bad376e255e13d694752f4b5c829efcb178c85cbc7fa033f2e73604"
+    },
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
+      "name": "monthly-progress-report",
+      "title": "Monthly progress report",
+      "description": "Monthly progress report of a P6 project in one call list: progress % and earned value at the data date, cost indexes, the finish against the must finish date and the baseline, the monthly S-curve, the milestones against the baseline, the critical path, and the trend across the updates when they are given (read only). Use when the user asks for a monthly report, a monthly progress report or a month-end status of a project.",
+      "tools": [
+        "p6_critical_path",
+        "p6_milestones",
+        "p6_progress_curve",
+        "p6_project_summary",
+        "p6_trend"
+      ],
+      "writes": false,
+      "min_app_version": "4.0.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-11-30T16:38:32Z",
+      "sha256": "6118f48e6eb2d313cbce725330407977d966ceb63d30856d754310a4530228cb"
     },
     {
       "schema": 1,
@@ -308,6 +329,26 @@
     {
       "schema": 1,
       "kind": "p6mcp-skill",
+      "name": "schedule-fix-apply",
+      "title": "Schedule fix apply",
+      "description": "Fix the logic findings of a P6 schedule audit: the dangling ends with their suggested links and the redundant links (transitive, duplicate, marked deleted) that can go safely, both as dry runs with their plans, applied only on the user's explicit yes, then F9 in P6. Use when the user asks to fix the dangling ends or redundant links an audit found, or to clean up the logic of a schedule.",
+      "tools": [
+        "p6_add_relationships",
+        "p6_dangling",
+        "p6_delete_relationships",
+        "p6_redundant_links"
+      ],
+      "writes": true,
+      "min_app_version": "4.0.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-11-30T16:36:10Z",
+      "sha256": "82c9cda6ad0d8a7f64dc17b0e3aa7da2c633d486a8a2d4ea6beb121671bdda3a"
+    },
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
       "name": "schedule-quality-audit",
       "title": "Schedule quality audit",
       "description": "DCMA 14 quality audit of a P6 project: score and weighted grade, checks against their thresholds, engine check, trend since the previous audit, dangling ends, redundant links, float profile and calendar check (holiday gaps, work weeks, hours per day), with fixes proposed only. Use when the user asks to audit, check or score the quality of a schedule.",
@@ -325,10 +366,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 2,
+      "published_at": "2026-11-30T16:36:10Z",
       "core": true,
-      "sha256": "c15af7ee6463a1c578c4214c02d7db924db0248556839bf8088275faf976f16d"
+      "sha256": "7aa492ff56a5edc2d68300c6cfd09b8107bd61c13dbb206619b8dbcc5a44a71b"
     },
     {
       "schema": 1,
