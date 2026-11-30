@@ -73,4 +73,4 @@ Showing the first 15 of 27 activities that move.
 
 ## Next step
 
-Nothing was changed in P6: this what-if ran in memory. To make the delay real, change the activity in P6 (or ask for p6_update_activity, which is applied only after your explicit yes), then reschedule the project in P6 (F9).
+Nothing was changed in P6: this what-if ran in memory. To make the delay real, change the activity in P6 (or ask the AI to change it with the MCP tool that updates activities when edits are allowed, applied only after your explicit yes), then reschedule the project in P6 (F9).

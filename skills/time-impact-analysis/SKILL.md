@@ -72,7 +72,8 @@ For this skill:
 - The delays are the delay fields of the fragnet impact: never work one out from two dates.
 
 Nothing is changed in P6. To put the fragnet into the schedule, the user works on a copy of the project
-(P6, or p6_add_activities after a dry run and their explicit yes) and reschedules it in P6 (F9).
+(in P6, or with the MCP tool that adds activities when edits are allowed: dry run first, then their explicit yes)
+and reschedules it in P6 (F9). This skill itself only reads.
 
 Reference files in this skill's folder (read the ones the steps need):
 - reference/report.md
