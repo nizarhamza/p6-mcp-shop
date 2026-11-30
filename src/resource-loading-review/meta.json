@@ -8,5 +8,9 @@
     {"name": "resource", "description": "Resource ID to review alone (empty: every resource)", "default": ""}
   ],
   "min_app_version": "3.5.0",
-  "example_args": {"project": "DEMO-SS225"}
+  "example_args": {"project": "DEMO-SS225"},
+  "more_examples": [
+    {"about": "one resource with a limit and no over-allocated period", "args": {"resource": "DM-PM"}},
+    {"about": "per week: the crane over its limit in weeks of June 2027", "args": {"period": "week", "resource": "DM-CRANE"}}
+  ]
 }

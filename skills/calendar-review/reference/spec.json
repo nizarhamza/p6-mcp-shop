@@ -1,0 +1,62 @@
+{
+"spec": 1,
+"steps": [
+{"id": "cc", "tool": "p6_calendar_check", "args": {"project": "{project}", "limit": 20}, "why": "the calendars the project uses checked over the years of the schedule: findings, counts per kind and severity, calendars"},
+{"id": "cal", "tool": "p6_list_calendars", "args": {"project": "{project}", "limit": 10}, "why": "the project calendar and its activities' calendars as stored: hours per day, work week, exceptions"}
+],
+"slots": {
+"data_date": {"step": "cc", "path": "schedule_state.data_date", "format": "date", "meaning": "data date"},
+"last_f9": {"step": "cc", "path": "schedule_state.last_schedule_date", "format": "datetime", "meaning": "last schedule run (F9) in P6"},
+"stale": {"step": "cc", "path": "schedule_state.stale", "format": "flag", "meaning": "changed by this server after the last F9"},
+"year_from": {"step": "cc", "path": "span.from_year", "format": "text", "meaning": "first year checked"},
+"year_to": {"step": "cc", "path": "span.to_year", "format": "text", "meaning": "last year checked"},
+"span": {"step": "cc", "path": "span.basis", "format": "text", "meaning": "dates the years checked come from"},
+"found": {"step": "cc", "path": "total", "format": "int", "unit": "count", "meaning": "calendar findings"},
+"errors": {"step": "cc", "path": "by_severity.error", "format": "int", "unit": "count", "meaning": "findings of severity error"},
+"warnings": {"step": "cc", "path": "by_severity.warning", "format": "int", "unit": "count", "meaning": "findings of severity warning"},
+"infos": {"step": "cc", "path": "by_severity.info", "format": "int", "unit": "count", "meaning": "findings of severity info"},
+"holiday_worked": {"step": "cc", "path": "counts.project_holiday_worked", "format": "int", "unit": "count", "meaning": "holidays of the project calendar that another calendar works"},
+"holiday_missing": {"step": "cc", "path": "counts.holiday_not_in_project", "format": "int", "unit": "count", "meaning": "holidays of another calendar that the project calendar works"},
+"no_exc_year": {"step": "cc", "path": "counts.no_exceptions_in_year", "format": "int", "unit": "count", "meaning": "calendar years without any exception date"},
+"day_stale": {"step": "cc", "path": "counts.day_hours_stale", "format": "int", "unit": "count", "meaning": "calendars whose hours per day differ from the work week"},
+"week_stale": {"step": "cc", "path": "counts.week_hours_stale", "format": "int", "unit": "count", "meaning": "calendars whose stored hours per week differ from the work week"},
+"week_differs": {"step": "cc", "path": "counts.work_week_differs", "format": "int", "unit": "count", "meaning": "calendars whose work week differs from the project calendar's"},
+"rsrc_dep": {"step": "cc", "path": "counts.rsrc_dep_no_calendar", "format": "int", "unit": "count", "meaning": "open resource dependent activities with a resource without a usable calendar"}
+},
+"tables": {
+"calendars": {"step": "cc", "rows": "calendars", "cap": 10, "noun": "calendars", "empty": "No calendar is used.", "meaning": "Project calendar first, then activity, resource and base calendars, by name.", "columns": [
+{"key": "name", "head": "Calendar", "path": "name", "format": "text"},
+{"key": "type", "head": "Type", "path": "type", "format": "text"},
+{"key": "roles", "head": "Used as", "path": "roles", "format": "list"},
+{"key": "activities", "head": "Activities", "path": "activities", "format": "int", "unit": "count"},
+{"key": "open", "head": "Open activities", "path": "open_activities", "format": "int", "unit": "count"},
+{"key": "assignments", "head": "Resource assignments", "path": "resource_assignments", "format": "int", "unit": "count"},
+{"key": "hpd", "head": "Hours per day (h)", "path": "hours_per_day", "format": "n1", "unit": "h"},
+{"key": "week", "head": "Work week (h)", "path": "week_hours", "format": "n1", "unit": "h"},
+{"key": "holidays", "head": "Holidays in the years checked", "path": "holidays_in_span", "format": "int", "unit": "count"},
+{"key": "findings", "head": "Findings", "path": "findings", "format": "int", "unit": "count"}]},
+"kinds": {"step": "cc", "rows": "counts", "cap": 11, "noun": "kinds", "empty": "No calendar check.", "meaning": "Findings per kind, every kind.", "columns": [
+{"key": "kind", "head": "Finding", "path": "_key", "format": "text"},
+{"key": "n", "head": "Count", "path": "_value", "format": "int", "unit": "count"}]},
+"findings": {"step": "cc", "rows": "rows", "cap": 20, "noun": "calendar findings", "empty": "No calendar finding.", "meaning": "By severity, kind, calendar, date or year, Activity ID.", "columns": [
+{"key": "severity", "head": "Severity", "path": "severity", "format": "text"},
+{"key": "kind", "head": "Finding", "path": "kind", "format": "text"},
+{"key": "calendar", "head": "Calendar", "path": "calendar", "format": "text"},
+{"key": "date", "head": "Date", "path": "date", "format": "date", "none": ""},
+{"key": "year", "head": "Year", "path": "year", "format": "text", "none": ""},
+{"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name", "none": ""},
+{"key": "detail", "head": "Detail", "path": "detail", "format": "text"}]},
+"context": {"step": "cal", "rows": "rows", "cap": 10, "noun": "calendars", "empty": "No calendar.", "meaning": "The project calendar and its activities' calendars, most activities first.", "columns": [
+{"key": "name", "head": "Calendar", "path": "name", "format": "text"},
+{"key": "type", "head": "Type", "path": "type", "format": "text"},
+{"key": "default", "head": "Project default", "path": "project_default", "format": "flag"},
+{"key": "activities", "head": "Activities", "path": "activities", "format": "int", "unit": "count"},
+{"key": "hpd", "head": "Hours per day (h)", "path": "hours_per_day", "format": "n1", "unit": "h"},
+{"key": "week", "head": "Work week (h)", "path": "week_hours", "format": "n1", "unit": "h"},
+{"key": "exceptions", "head": "Exception dates", "path": "exceptions.total", "format": "int", "unit": "count"},
+{"key": "non_work", "head": "Non-work dates", "path": "exceptions.non_work", "format": "int", "unit": "count"}]}
+},
+"checks": [
+{"equal": ["cc.project", "cal.project"], "text": "same project in both calls"}
+]
+}

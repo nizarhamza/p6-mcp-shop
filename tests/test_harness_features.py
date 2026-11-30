@@ -3,7 +3,7 @@ arguments (H2), {work} (H3), optional steps (H4), dict tables (H5), scalar rows 
 (H7), skills without a project (H8), write tools as dry runs only (H9), no state between skills (H10), [if:]
 on numbers (H11), steps made only when an optional argument is given (H12), list arguments from values separated
 by commas (H13), the last item of a list in a path (H14), arguments built into a JSON value (H15), more golden
-examples (H16), tool messages in English (H17)."""
+examples (H16), tool messages in English (H17), a demo setup for one skill only (H18)."""
 
 from __future__ import annotations
 
@@ -324,3 +324,25 @@ def test_h17_tool_messages_in_english(demo):
     if messages.catalog("fr").get("Dates of the last F9. The data date has a time (e.g. 18:00): pass from_date "
                                   "for whole days."):
         assert french != english
+
+
+def test_h18_a_setup_for_one_skill_only(demo):
+    """meta.json golden_setup prepares the demo for that skill's runs only: seed_edit_log puts the two seeded
+    writes in the edit log (the project reads as stale) and fixed names on the backups; the next run's
+    reset_outputs gives back the log and the backups the build left."""
+    before_log, before_bk = golden._log_files(demo["work"]), sorted(golden._backup_names(demo["work"]))
+    s = skill({"spec": 1, "steps": []}, "", dict(META, golden_setup="nope"))
+    assert any("golden_setup 'nope'" in e for e in golden.problems(s))
+    golden.reset_outputs()
+    golden.SETUPS["seed_edit_log"]()
+    try:
+        log = demo["call"]("p6_edit_log", project="DEMO-SS225")
+        assert [r["commit"] for r in log["rows"]] == ["demo00000002", "demo00000001"]
+        assert log["schedule_state"]["stale"] is True
+        names = sorted(golden._backup_names(demo["work"]))
+        assert names and all(golden.BACKUP_STAMP in n for n in names)
+    finally:
+        golden.reset_outputs()
+    assert golden._log_files(demo["work"]) == before_log
+    assert sorted(golden._backup_names(demo["work"])) == before_bk
+    assert demo["call"]("p6_edit_log", project="DEMO-SS225")["schedule_state"]["stale"] is False

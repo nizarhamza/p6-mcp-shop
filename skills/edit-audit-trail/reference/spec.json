@@ -1,0 +1,36 @@
+{
+"spec": 1,
+"steps": [
+{"id": "log", "tool": "p6_edit_log", "args": {"project": "{project}", "since": "{since}", "limit": 20}, "why": "the confirmed writes on the project, newest first, and whether it changed after its last F9"},
+{"id": "bk", "tool": "p6_list_backups", "args": {"limit": 10}, "why": "the backup copies in the backup folder, newest first"}
+],
+"slots": {
+"data_date": {"step": "log", "path": "schedule_state.data_date", "format": "date", "meaning": "data date"},
+"last_f9": {"step": "log", "path": "schedule_state.last_schedule_date", "format": "datetime", "meaning": "last schedule run (F9) in P6"},
+"stale": {"step": "log", "path": "schedule_state.stale", "format": "flag", "meaning": "changed by this server after the last F9"},
+"stale_at": {"step": "log", "path": "schedule_state.edited_since_last_schedule.at", "format": "datetime", "meaning": "time of the last change since the last F9"},
+"stale_change": {"step": "log", "path": "schedule_state.edited_since_last_schedule.change", "format": "text", "meaning": "the last change since the last F9"},
+"stale_writes": {"step": "log", "path": "schedule_state.edited_since_last_schedule.writes", "format": "int", "unit": "count", "meaning": "confirmed writes since the last F9 (one per confirmed call)"},
+"stale_entries": {"step": "log", "path": "schedule_state.edited_since_last_schedule.log_entries", "format": "int", "unit": "count", "meaning": "log entries since the last F9 (one per changed row)"},
+"changes": {"step": "log", "path": "total", "format": "int", "unit": "count", "meaning": "log entries of the project (at or after the date given)"},
+"log_dir": {"step": "log", "path": "log_dir", "format": "text", "meaning": "folder of the edit log"},
+"backups": {"step": "bk", "path": "total", "format": "int", "unit": "count", "meaning": "backup copies in the backup folder"},
+"backup_folder": {"step": "bk", "path": "folder", "format": "text", "meaning": "backup folder"}
+},
+"tables": {
+"changes": {"step": "log", "rows": "rows", "cap": 20, "noun": "log entries", "empty": "No change of this server is logged for this project.", "meaning": "One row per changed row of the database, newest first; one commit per confirmed call.", "columns": [
+{"key": "ts", "head": "When", "path": "ts", "format": "datetime"},
+{"key": "operation", "head": "Operation", "path": "operation", "format": "text"},
+{"key": "change", "head": "Change", "path": "summary", "format": "text"},
+{"key": "commit", "head": "Commit", "path": "commit", "format": "text"},
+{"key": "backup", "head": "Backup in force", "path": "backup", "format": "text", "none": "none"},
+{"key": "undone", "head": "Undone", "path": "undone", "format": "flag"},
+{"key": "stale", "head": "Made stale", "path": "stale_projects", "format": "list", "none": "none"}]},
+"backups": {"step": "bk", "rows": "rows", "cap": 10, "noun": "backups", "empty": "No backup in the backup folder.", "meaning": "Newest first.", "columns": [
+{"key": "name", "head": "Backup", "path": "name", "format": "text"},
+{"key": "taken_at", "head": "Taken at", "path": "taken_at", "format": "datetime"},
+{"key": "kind", "head": "Kind", "path": "kind", "format": "text"},
+{"key": "size_mb", "head": "Size (MB)", "path": "size_mb", "format": "n1"},
+{"key": "this_db", "head": "Of this database", "path": "this_database", "format": "flag"}]}
+}
+}

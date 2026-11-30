@@ -29,7 +29,8 @@ spec.json (the format is documented in docs/AUTHORING.md):
             plain value in _value); a column path "" is the row itself (lists of texts)
     checks  [{equal: ["step.path", ...], text}]
 meta.json more_examples [{about, args}]: more golden runs (args over example_args), checked by the oracles and
-not published (example.md is the first run).
+not published (example.md is the first run). meta.json golden_setup (a name of SETUPS, such as seed_edit_log):
+what the demo needs before each golden run of that skill; the next skill's run starts from the build again.
 report.md: {slot} and {arg} placeholders, a line [table: name], blocks [if: slot] ... [end if] and
 [if not: slot] ... [end if] (kept when the slot's value is true, resp. false: true, a number other than 0,
 a text or list that is not empty).
@@ -219,6 +220,8 @@ def problems(skill: dict, tool_params: dict | None = None) -> list[str]:
         steps[st["id"]] = st
     if not steps:
         errs.append("no steps")
+    if meta.get("golden_setup") is not None and meta["golden_setup"] not in SETUPS:
+        errs.append(f"meta.json golden_setup {meta['golden_setup']!r} is not one of {', '.join(SETUPS)}")
 
     def secret(where: str, step: str, path) -> list[str]:
         st = steps.get(step)
@@ -805,19 +808,97 @@ def demo() -> dict:
         return s.REGISTERED[tool](**kw)
     params = {t: set(inspect.signature(f).parameters) for t, f in s.REGISTERED.items()}
     keep = {os.path.basename(p) for p in (db, info[make_demo.PROJ], info[make_demo.PROJ_BL])}
-    _DEMO.update(server=s, db=db, work=work, call=call, params=params, info=info, make_demo=make_demo, keep=keep)
+    _DEMO.update(server=s, db=db, work=work, call=call, params=params, info=info, make_demo=make_demo, keep=keep,
+                 log=_log_files(work), backups=sorted(_backup_names(work)), renamed={})
     return _DEMO
 
 
+def _log_dir(work: str) -> str:
+    return os.path.join(work, "editlog")
+
+
+def _log_files(work: str) -> dict:
+    """{file name: content} of the edit log files (edits_YYYYMMDD.jsonl) in the work folder."""
+    folder, out = _log_dir(work), {}
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if re.fullmatch(r"edits_\d{8}\.jsonl", name):
+            with open(os.path.join(folder, name), "rb") as fh:
+                out[name] = fh.read()
+    return out
+
+
+def _backup_names(work: str) -> list[str]:
+    folder = os.path.join(work, "backups")
+    return [n for n in os.listdir(folder) if n.lower().endswith(".db")] if os.path.isdir(folder) else []
+
+
+def _forget_log_cache() -> None:
+    """The server caches the edit log files by time and size: read them again after the harness rewrote them."""
+    try:
+        from p6mcp.core.state import _log_cache
+    except ImportError:
+        return
+    _log_cache.clear()
+
+
+def _restore_log_and_backups() -> None:
+    """The edit log and the backup names as build_db left them (a setup may have changed them)."""
+    d = demo()
+    folder = os.path.join(d["work"], "backups")
+    for new, old in d["renamed"].items():
+        if os.path.isfile(os.path.join(folder, new)):
+            os.rename(os.path.join(folder, new), os.path.join(folder, old))
+    d["renamed"].clear()
+    if _log_files(d["work"]) != d["log"]:
+        log = _log_dir(d["work"])
+        for name in _log_files(d["work"]):
+            os.remove(os.path.join(log, name))
+        os.makedirs(log, exist_ok=True)
+        for name, data in d["log"].items():
+            with open(os.path.join(log, name), "wb") as fh:
+                fh.write(data)
+        _forget_log_cache()
+
+
+# The stamp the build's backups take for a setup that shows them (their names carry the clock time of the run).
+BACKUP_STAMP = "20261026_180000"
+
+
+def _setup_seed_edit_log() -> None:
+    """Edit log of two confirmed writes on DEMO-SS225 (make_demo.seed_edit_log: a remaining duration raised by
+    2 days, then a relationship added; the project reads as stale from then on) instead of the build's import
+    entries, and the build's backups under a fixed stamp: both carry the clock time of the run, which a
+    rendering must not show. Only the log and the backup names change, never the database."""
+    d = demo()
+    log = _log_dir(d["work"])
+    for name in _log_files(d["work"]):
+        os.remove(os.path.join(log, name))
+    _forget_log_cache()
+    folder = os.path.join(d["work"], "backups")
+    old = sorted(_backup_names(d["work"]), key=lambda n: (os.path.getmtime(os.path.join(folder, n)), len(n), n))
+    for i, name in enumerate(old):
+        stem = os.path.splitext(os.path.basename(d["db"]))[0]
+        new = f"{stem}_{BACKUP_STAMP}" + (f"_{i + 1}" if i else "") + ".db"
+        os.rename(os.path.join(folder, name), os.path.join(folder, new))
+        d["renamed"][new] = name
+    d["make_demo"].seed_edit_log()
+
+
+# meta.json "golden_setup": what the demo needs before that skill's golden runs (only for that skill: the next
+# run's reset_outputs puts the demo back as build_db left it)
+SETUPS = {"seed_edit_log": _setup_seed_edit_log}
+
+
 def reset_outputs() -> None:
-    """Before each golden run: no health snapshot and no output file left by an earlier skill (the
-    rendering never depends on the order skills run in)."""
+    """Before each golden run: no health snapshot and no output file left by an earlier skill, the edit log
+    and the backups as the build left them (the rendering never depends on the order skills run in)."""
     d = demo()
     shutil.rmtree(os.path.join(d["work"], "editlog", "health"), ignore_errors=True)
     for name in os.listdir(d["work"]):
         path = os.path.join(d["work"], name)
         if os.path.isfile(path) and name not in d["keep"]:
             os.remove(path)
+    _restore_log_and_backups()
 
 
 def example_args(skill: dict, k: int = 0) -> dict:
@@ -853,6 +934,9 @@ def golden(skill: dict, k: int = 0) -> tuple[str, dict, dict]:
     if errs:
         raise ValueError(f"src/{skill['name']}: " + "; ".join(errs))
     reset_outputs()
+    setup = skill["meta"].get("golden_setup")
+    if setup:
+        SETUPS[setup]()
     args = example_args(skill, k)
     results = run_steps(skill["spec"], args, d["call"], numeric_args(skill["meta"]), built_args(skill["meta"]))
     bad = check_results(skill["spec"], results)
