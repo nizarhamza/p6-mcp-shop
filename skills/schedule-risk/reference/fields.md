@@ -5,7 +5,8 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 ## Calls
 
 1. cv = p6_cpm_validate(project="{project}", limit=5): the engine against the last F9: the simulation runs on it.
-2. rk = p6_schedule_risk(project="{project}", iterations={iterations}, seed={seed}, limit=15): Monte Carlo: finish percentiles, chances, milestones, drivers, weeks.
+2. rk = p6_schedule_risk(project="{project}", iterations={iterations}, seed={seed}, risks=<the risk events>, correlations=<the correlation groups>, limit=15): Monte Carlo: finish percentiles, chances, milestones, drivers, weeks, risk events, correlations. <the correlation groups> is a JSON value you build from the argument correlations as this skill says (never its text). <the risk events> is a JSON value you build from the argument risks as this skill says (never its text).
+Leave out an argument whose value is empty (correlations, risks).
 
 ## Formats
 
@@ -28,6 +29,8 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 - {project}: Project ID as shown in P6, as given
 - {iterations}: Monte Carlo iterations (100 to 5000), as given
 - {seed}: Random seed: the same seed gives the same result, as given
+- {risks}: Optional risk events: for each, an id, a name, a probability (0 to 1 or a percent) and the days it adds when it fires (a number, or min, likely and max) to some activities (Activity IDs, a WBS code, or an activity code value), as given; the calls take <the risk events> built from it
+- {correlations}: Optional groups of activities whose durations move together: for each, a coefficient from 0 to 1 and the activities (Activity IDs, a WBS code, or an activity code value), as given; the calls take <the correlation groups> built from it
 
 ## Units
 
@@ -66,6 +69,9 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 | d_max | rk.distribution.default.max_pct | % | n0 | n/a | maximum |
 | n_drawn | rk.distribution.counts.drawn | count | int | n/a | activities whose remaining duration is drawn |
 | caveat | rk.caveat |  | text | n/a | what the estimate leaves out |
+| has_events | rk.risk_events |  | list | n/a | risk events simulated (empty without risks): only tested by [if: has_events] |
+| has_groups | rk.distribution.correlations |  | list | n/a | correlation groups (empty without correlations): only tested by [if: has_groups] |
+| n_correlated | rk.distribution.counts.correlated | count | int | n/a | drawn activities in a correlation group with a coefficient above 0 |
 
 ## Table milestones
 
@@ -120,6 +126,42 @@ No rows: write 'No week.' instead of the table (nothing when the call failed).
 | Iterations | count | count | int | n/a |  |
 | % | pct | % | pct1 | n/a |  |
 | Cumulative % | cum_pct | % | pct1 | n/a |  |
+
+## Table events
+
+Risk events ranked by expected delay; delays in working days of the project calendar after the deterministic finish.
+
+Rows: rk.risk_events, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+When the list holds more than 10 items, add the line: Only the first 10 risk events are shown.
+No rows: write 'No risk event.' instead of the table (nothing when the call failed).
+
+| Column | Field (row path) | Unit | Format | None | In totals row |
+|-|-|-|-|-|-|
+| Rank | rank |  | int | n/a |  |
+| Risk event | id + name |  | id_name | n/a |  |
+| Probability | probability |  | n2 | n/a |  |
+| Activities | activities | count | int | n/a |  |
+| Fired % | fired_pct | % | pct1 | n/a |  |
+| Delay when fired (wd proj) | mean_delay_fired_wd | wd proj | n1 | n/a |  |
+| Delay when not fired (wd proj) | mean_delay_not_fired_wd | wd proj | n1 | n/a |  |
+| Finish impact (wd proj) | finish_impact_wd | wd proj | n1 | n/a |  |
+| Expected delay (wd proj) | expected_delay_wd | wd proj | n1 | n/a |  |
+| Share % | share_pct | % | pct1 | n/a |  |
+
+## Table groups
+
+Correlation groups in the order given.
+
+Rows: rk.distribution.correlations, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+When the list holds more than 10 items, add the line: Only the first 10 groups are shown.
+No rows: write 'No correlation group.' instead of the table (nothing when the call failed).
+
+| Column | Field (row path) | Unit | Format | None | In totals row |
+|-|-|-|-|-|-|
+| Coefficient | coefficient |  | n2 | n/a |  |
+| Activities matched | matched | count | int | n/a |  |
+| Already in an earlier group | in_earlier_group | count | int | n/a |  |
+| Drawn and correlated | applied | count | int | n/a |  |
 
 ## Cross-checks (equal values)
 

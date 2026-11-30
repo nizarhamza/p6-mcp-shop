@@ -5,13 +5,24 @@ remaining duration, rounded to whole minutes as P6 works. Each iteration is a fo
 rules of the delay-whatif CPM: retained logic, lags on the lag calendar less the part elapsed since an actual
 date, early start not before the data date, start or finish on or after constraints), the project finish is
 the latest early finish, and the critical path is walked back from it through the links whose bound sets each
-date. Values that depend on a feature this pass does not model are Unchecked with the reason."""
+date. Values that depend on a feature this pass does not model are Unchecked with the reason.
+
+Risk events and correlation groups (the risks and correlations arguments, read as their own input) follow the
+draw rule p6_schedule_risk documents: iteration i takes its uniforms from the main stream in the same order, a
+correlated activity mixes its normal score with its group's factor (Gaussian copula: Phi(sqrt(c) z + sqrt(1 - c)
+Phi^-1(u)), the factors drawn from random.Random("p6mcp-risk:<seed>:<i>:corr"), one per group in order), and the
+events draw from random.Random("p6mcp-risk:<seed>:<i>:events"): for each event in order a uniform (it fires when
+below its probability) then a triangular draw of its days, added to the remaining duration of its drawn
+activities (never below 0). The triangular draw is Python's documented formula on a given uniform; the normal
+quantile and distribution are statistics.NormalDist. Only task_codes selectors are resolved here."""
 
 from __future__ import annotations
 
+import json
 import math
 import random
 from datetime import timedelta
+from statistics import NormalDist
 
 from oracles import SUMMARY_TYPES, Contains, Unchecked
 from oracles.delay_whatif import EARLY_FINISH, EARLY_START, _cstr, _finish_activity, _order, _stored, limits
@@ -22,6 +33,34 @@ DEFAULT = (85.0, 100.0, 135.0)
 WORK = 1_500_000  # activity passes per run at most (iterations are capped below it)
 MINUTE = timedelta(minutes=1)
 MILESTONES = ("TT_Mile", "TT_FinMile")
+N01 = NormalDist()
+U_MIN = 2.0 ** -53  # a uniform of 0 has no normal quantile
+
+
+def tri(u: float, low: float, high: float, mode: float) -> float:
+    """Python's random.triangular(low, high, mode) for the uniform u it draws (its documented formula)."""
+    try:
+        c = (mode - low) / (high - low)
+    except ZeroDivisionError:
+        return low
+    if u > c:
+        u, c, low, high = 1.0 - u, 1.0 - c, high, low
+    return low + (high - low) * math.sqrt(u * c)
+
+
+def given(o, name) -> list:
+    """The risks or correlations argument as a list (empty when not given)."""
+    v = o.args.get(name)
+    if v in (None, ""):
+        return []
+    return json.loads(v) if isinstance(v, str) else v
+
+
+def _ids(net, sel: dict, why: list) -> set:
+    if sel.get("task_codes"):
+        return {net["code"][c] for c in sel["task_codes"]}
+    why.append("a risk event or correlation group chosen by WBS or activity code (only task_codes is resolved here)")
+    return set()
 
 
 def _iterations(o, recomputed: int) -> int:
@@ -74,7 +113,8 @@ _CACHE: dict = {}
 
 def run(o) -> dict:
     """The whole simulation, once per (database, project, iterations, seed)."""
-    key = (o.db, o.pid, o.args["iterations"], o.args["seed"])
+    key = (o.db, o.pid, o.args["iterations"], o.args["seed"], json.dumps(given(o, "risks"), sort_keys=True),
+           json.dumps(given(o, "correlations"), sort_keys=True))
     if key in _CACHE:
         return _CACHE[key]
     net = network(o)
@@ -87,6 +127,24 @@ def run(o) -> dict:
     drawn = [n for n in sorted(own) if own[n]["status_code"] != "TK_Complete"
              and own[n]["task_type"] not in SUMMARY_TYPES + MILESTONES]
     dist = {n: tuple(stored[n] * x / 100 for x in DEFAULT) for n in drawn}  # (min, mode, max) hours
+    member, groups = {}, []  # task_id -> group index (the first group listed), the groups as given
+    for g, r in enumerate(given(o, "correlations")):
+        ids = _ids(net, r, why)
+        groups.append({"coef": float(r["coefficient"]), "matched": len(ids), "earlier": sum(t in member for t in ids)})
+        for t in ids:
+            member.setdefault(t, g)
+    for g, x in enumerate(groups):
+        x["applied"] = sum(1 for n in drawn if member.get(n) == g)
+    corr = {n: None if member.get(n) is None or groups[member[n]]["coef"] == 0 else
+            (member[n], math.sqrt(groups[member[n]]["coef"]), math.sqrt(1 - groups[member[n]]["coef"])) for n in drawn}
+    events = []
+    for r in given(o, "risks"):
+        d = r["impact"]["add_days"]
+        lo, mo, hi = (d["min"], d["likely"], d["max"]) if isinstance(d, dict) else (d, d, d)
+        ids = _ids(net, r["impact"], why)
+        events.append({"id": r["id"], "name": r.get("name") or r["id"], "p": float(r["probability"]),
+                       "days": (float(lo), float(mo), float(hi)), "ids": sorted(n for n in ids if n in dist)})
+    seed = int(o.args["seed"])
     affected, stack = set(drawn), list(drawn)
     while stack:
         for lk in net["succs"].get(stack.pop(), []):
@@ -109,17 +167,38 @@ def run(o) -> dict:
     base, base_drv = forward(net, order, stored)
     det_end = max(base[n]["ef"] for n in tasks)
     det_path = path(base, base_drv, det_end)
-    rng = random.Random(int(o.args["seed"]))
-    ends, crit, fin_act = [], {}, _finish_activity(net, base)
+    rng = random.Random(seed)
+    ends, crit, fin_act, fired = [], {}, _finish_activity(net, base), []
     ms = [fin_act] if fin_act is not None else []
     ms += sorted((n for n, a in own.items() if a["cstr_type"] and a["status_code"] != "TK_Complete"
                   and n not in ms), key=lambda n: own[n]["task_code"])
     ms_ef = {m: [] for m in ms}
-    for _ in range(n_iter):
+    for i in range(n_iter):
         rem = dict(stored)
+        z = []
+        if groups:
+            gr = random.Random(f"p6mcp-risk:{seed}:{i}:corr")
+            z = [N01.inv_cdf(max(gr.random(), U_MIN)) for _ in groups]
+        raw = {}
         for n in drawn:
+            u = rng.random()
+            c = corr[n]
+            if c is not None:
+                u = N01.cdf(c[1] * z[c[0]] + c[2] * N01.inv_cdf(max(u, U_MIN)))
             lo, mo, hi = dist[n]
-            rem[n] = round(rng.triangular(lo, hi, mo) * 60) / 60  # whole minutes
+            raw[n] = tri(u, lo, hi, mo)
+        bits = 0
+        if events:
+            ev = random.Random(f"p6mcp-risk:{seed}:{i}:events")
+            for k, e in enumerate(events):
+                u, x = ev.random(), tri(ev.random(), e["days"][0], e["days"][2], e["days"][1])
+                if u < e["p"]:
+                    bits |= 1 << k
+                    for n in e["ids"]:
+                        raw[n] = max(0.0, raw[n] + x * own[n]["cal"].hpd)
+        fired.append(bits)
+        for n in drawn:
+            rem[n] = round(raw[n] * 60) / 60  # whole minutes
         res, drv = forward(net, order, rem)
         end = max(res[n]["ef"] for n in tasks)
         ends.append(end)
@@ -127,8 +206,10 @@ def run(o) -> dict:
             crit[n] = crit.get(n, 0) + 1
         for m in ms:
             ms_ef[m].append(res[m]["ef"])
+    by_iter = list(ends)
     ends.sort()
-    _CACHE[key] = {"net": net, "own": own, "why": why, "n_iter": n_iter, "dist": dist, "drawn": drawn,
+    _CACHE[key] = {"by_iter": by_iter, "fired": fired, "events": events, "groups": groups, "corr": corr,
+                   "net": net, "own": own, "why": why, "n_iter": n_iter, "dist": dist, "drawn": drawn,
                    "base": base, "det_end": det_end, "det_path": det_path, "ends": ends, "crit": crit,
                    "ms": ms, "ms_ef": ms_ef, "fin_act": fin_act}
     return _CACHE[key]
@@ -151,6 +232,44 @@ def _pct(k, n):
 
 def _wd(cal, a, b):
     return None if cal is None or cal.error else round(cal.work_hours(a, b) / cal.hpd, 2)
+
+
+def risk_events(o):
+    """Ranked risk events: fired share, mean finish delay (working days of the project calendar after the
+    deterministic finish) when fired and when not, their difference, expected delay and share of the positive
+    expected delays."""
+    r = run(o)
+    pcal, n_iter = r["net"]["pcal"], r["n_iter"]
+    slip = [pcal.work_hours(r["det_end"], e) / pcal.hpd for e in r["by_iter"]]
+    rows = []
+    for k, e in enumerate(r["events"]):
+        hit = [(f >> k) & 1 for f in r["fired"]]
+        nf = sum(hit)
+        yes = [s for s, h in zip(slip, hit, strict=True) if h]
+        no = [s for s, h in zip(slip, hit, strict=True) if not h]
+        m_f = sum(yes) / len(yes) if yes else None
+        m_n = sum(no) / len(no) if no else None
+        impact = None if m_f is None or m_n is None else m_f - m_n
+        rows.append({"event": (e["id"], e["name"]), "prob": e["p"], "acts": len(e["ids"]), "fired": _pct(nf, n_iter),
+                     "m_fired": m_f, "m_not": m_n, "impact": impact,
+                     "expected": None if impact is None else impact * nf / n_iter})
+    pos = sum(x["expected"] for x in rows if x["expected"] is not None and x["expected"] > 0)
+    rows.sort(key=lambda x: (x["expected"] is None, -(x["expected"] or 0.0), x["event"][0]))
+    for rank, x in enumerate(rows, 1):
+        x["rank"] = rank
+        x["share"] = None if x["expected"] is None or pos <= 0 else 100 * max(x["expected"], 0.0) / pos
+    return rows[:10]
+
+
+def groups(o):
+    return [{k: g[k] for k in ("coef", "matched", "earlier", "applied")} for g in run(o)["groups"]][:10]
+
+
+def _caveat(o):
+    if given(o, "risks") or given(o, "correlations"):
+        return Contains("not a forecast", "correlated only within the groups given", "risk events fire independently",
+                        "last F9")
+    return Contains("not a forecast", "no correlation between activities", "last F9")
 
 
 def milestones(o):
@@ -229,6 +348,10 @@ SLOTS = {
     "d_mode": lambda o: DEFAULT[1],
     "d_max": lambda o: DEFAULT[2],
     "n_drawn": lambda o: len(run(o)["drawn"]),
-    "caveat": lambda o: Contains("not a forecast", "no correlation between activities", "last F9"),
+    "caveat": _caveat,
+    "has_events": lambda o: (lambda v: isinstance(v, list) and len(v) == len(given(o, "risks"))),
+    "has_groups": lambda o: (lambda v: isinstance(v, list) and len(v) == len(given(o, "correlations"))),
+    "n_correlated": lambda o: sum(c is not None for c in run(o)["corr"].values()),
 }
-TABLES = {"milestones": checked(milestones), "drivers": checked(drivers), "weeks": checked(weeks)}
+TABLES = {"milestones": checked(milestones), "drivers": checked(drivers), "weeks": checked(weeks),
+          "events": checked(risk_events), "groups": groups}

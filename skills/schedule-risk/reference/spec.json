@@ -3,8 +3,8 @@
   "steps": [
     {"id": "cv", "tool": "p6_cpm_validate", "args": {"project": "{project}", "limit": 5},
      "why": "the engine against the last F9: the simulation runs on it"},
-    {"id": "rk", "tool": "p6_schedule_risk", "args": {"project": "{project}", "iterations": "{iterations}", "seed": "{seed}", "limit": 15},
-     "why": "Monte Carlo: finish percentiles, chances, milestones, drivers, weeks"}
+    {"id": "rk", "tool": "p6_schedule_risk", "args": {"project": "{project}", "iterations": "{iterations}", "seed": "{seed}", "risks": "{risks}", "correlations": "{correlations}", "limit": 15},
+     "why": "Monte Carlo: finish percentiles, chances, milestones, drivers, weeks, risk events, correlations"}
   ],
   "slots": {
     "data_date": {"step": "rk", "path": "schedule_state.data_date", "format": "date", "meaning": "data date"},
@@ -31,7 +31,10 @@
     "d_mode": {"step": "rk", "path": "distribution.default.mode_pct", "format": "n0", "unit": "%", "meaning": "most likely"},
     "d_max": {"step": "rk", "path": "distribution.default.max_pct", "format": "n0", "unit": "%", "meaning": "maximum"},
     "n_drawn": {"step": "rk", "path": "distribution.counts.drawn", "format": "int", "unit": "count", "meaning": "activities whose remaining duration is drawn"},
-    "caveat": {"step": "rk", "path": "caveat", "format": "text", "meaning": "what the estimate leaves out"}
+    "caveat": {"step": "rk", "path": "caveat", "format": "text", "meaning": "what the estimate leaves out"},
+    "has_events": {"step": "rk", "path": "risk_events", "format": "list", "meaning": "risk events simulated (empty without risks): only tested by [if: has_events]"},
+    "has_groups": {"step": "rk", "path": "distribution.correlations", "format": "list", "meaning": "correlation groups (empty without correlations): only tested by [if: has_groups]"},
+    "n_correlated": {"step": "rk", "path": "distribution.counts.correlated", "format": "int", "unit": "count", "meaning": "drawn activities in a correlation group with a coefficient above 0"}
   },
   "tables": {
     "milestones": {"step": "rk", "rows": "milestones", "cap": 10, "noun": "milestones", "empty": "No milestone.",
@@ -66,6 +69,28 @@
         {"key": "n", "head": "Iterations", "path": "count", "format": "int", "unit": "count"},
         {"key": "pct", "head": "%", "path": "pct", "format": "pct1", "unit": "%"},
         {"key": "cum", "head": "Cumulative %", "path": "cum_pct", "format": "pct1", "unit": "%"}
+      ]},
+    "events": {"step": "rk", "rows": "risk_events", "cap": 10, "noun": "risk events", "empty": "No risk event.",
+      "meaning": "Risk events ranked by expected delay; delays in working days of the project calendar after the deterministic finish.",
+      "columns": [
+        {"key": "rank", "head": "Rank", "path": "rank", "format": "int"},
+        {"key": "event", "head": "Risk event", "path": ["id", "name"], "format": "id_name"},
+        {"key": "prob", "head": "Probability", "path": "probability", "format": "n2"},
+        {"key": "acts", "head": "Activities", "path": "activities", "format": "int", "unit": "count"},
+        {"key": "fired", "head": "Fired %", "path": "fired_pct", "format": "pct1", "unit": "%"},
+        {"key": "m_fired", "head": "Delay when fired (wd proj)", "path": "mean_delay_fired_wd", "format": "n1", "unit": "wd proj"},
+        {"key": "m_not", "head": "Delay when not fired (wd proj)", "path": "mean_delay_not_fired_wd", "format": "n1", "unit": "wd proj"},
+        {"key": "impact", "head": "Finish impact (wd proj)", "path": "finish_impact_wd", "format": "n1", "unit": "wd proj"},
+        {"key": "expected", "head": "Expected delay (wd proj)", "path": "expected_delay_wd", "format": "n1", "unit": "wd proj"},
+        {"key": "share", "head": "Share %", "path": "share_pct", "format": "pct1", "unit": "%"}
+      ]},
+    "groups": {"step": "rk", "rows": "distribution.correlations", "cap": 10, "noun": "groups", "empty": "No correlation group.",
+      "meaning": "Correlation groups in the order given.",
+      "columns": [
+        {"key": "coef", "head": "Coefficient", "path": "coefficient", "format": "n2"},
+        {"key": "matched", "head": "Activities matched", "path": "matched", "format": "int", "unit": "count"},
+        {"key": "earlier", "head": "Already in an earlier group", "path": "in_earlier_group", "format": "int", "unit": "count"},
+        {"key": "applied", "head": "Drawn and correlated", "path": "applied", "format": "int", "unit": "count"}
       ]}
   },
   "checks": [

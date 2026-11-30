@@ -1,0 +1,23 @@
+{
+  "name": "time-impact-analysis",
+  "title": "Time impact analysis (fragnet)",
+  "description": "Time impact analysis of a delay event on a P6 project: the event is a fragnet of new activities linked to existing ones, inserted in memory by this server's CPM engine (the database is never written); reports the fragnet activities' dates and float, the delay to the project finish and to the milestones, the driving path from the fragnet to the finish and the assumptions (open ends, DCMA before and after). Use when the user asks for a time impact analysis, a fragnet, or the effect of a delay event or a change on the finish.",
+  "args": [
+    {"name": "project", "description": "Project ID as shown in P6", "default": null},
+    {"name": "fragnet", "description": "The delay event: each new activity (a new Activity ID, name, duration in days, type: task, start milestone or finish milestone) and each link (predecessor, successor, type FS, SS, FF or SF, lag in days) to existing activities or to each other", "default": null, "builds": "the fragnet edits"},
+    {"name": "milestones", "description": "Activity IDs of the milestones to compare, separated by commas (empty: every open milestone)", "default": ""}
+  ],
+  "min_app_version": "3.6.0",
+  "example_args": {
+    "project": "DEMO-SS225",
+    "fragnet": [
+      {"op": "add_activity", "task_code": "TIA-1000", "task_name": "225 kV GIS rework after a failed factory test", "original_days": 30, "task_type": "TT_Task"},
+      {"op": "add_activity", "task_code": "TIA-1010", "task_name": "225 kV GIS repeat factory acceptance test", "original_days": 5, "task_type": "TT_Task"},
+      {"op": "add_activity", "task_code": "TIA-1020", "task_name": "225 kV GIS factory test passed", "task_type": "TT_FinMile"},
+      {"op": "add_link", "predecessor_code": "PRC-GIS225-1050", "successor_code": "TIA-1000", "rel_type": "FS"},
+      {"op": "add_link", "predecessor_code": "TIA-1000", "successor_code": "TIA-1010", "rel_type": "FS"},
+      {"op": "add_link", "predecessor_code": "TIA-1010", "successor_code": "TIA-1020", "rel_type": "FS"},
+      {"op": "add_link", "predecessor_code": "TIA-1020", "successor_code": "PRC-GIS225-1060", "rel_type": "FS", "lag_days": 2}
+    ]
+  }
+}

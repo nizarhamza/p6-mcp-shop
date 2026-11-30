@@ -1,0 +1,89 @@
+{
+  "spec": 1,
+  "steps": [
+    {"id": "cv", "tool": "p6_cpm_validate", "args": {"project": "{project}", "limit": 5},
+     "why": "the engine against the last F9: the analysis runs on it"},
+    {"id": "wi", "tool": "p6_schedule_whatif", "args": {"project": "{project}", "edits": "{fragnet}", "milestones": ["{milestones}"], "limit": 10},
+     "why": "the fragnet inserted in memory: its dates, the impact, the driving path, the assumptions"}
+  ],
+  "slots": {
+    "data_date": {"step": "wi", "path": "schedule_state.data_date", "format": "date", "meaning": "data date"},
+    "last_f9": {"step": "wi", "path": "schedule_state.last_schedule_date", "format": "datetime", "meaning": "last schedule run (F9) in P6"},
+    "stale": {"step": "wi", "path": "schedule_state.stale", "format": "flag", "meaning": "changed by this server after the last F9"},
+    "match_rate": {"step": "cv", "path": "match_rate", "format": "n2", "meaning": "share of open activities the engine reproduces (1.00 = all)"},
+    "engine_trusted": {"step": "wi", "path": "engine.trusted", "format": "flag", "meaning": "engine matches the last F9 (rate >= 0.99)"},
+    "engine_mismatched": {"step": "wi", "path": "engine.open_mismatched", "format": "int", "unit": "count", "meaning": "open activities differing from the last F9"},
+    "finish_before": {"step": "wi", "path": "fragnet.impact.project_finish.before", "format": "date", "meaning": "project finish of the last F9"},
+    "finish_after": {"step": "wi", "path": "fragnet.impact.project_finish.after", "format": "date", "meaning": "project finish with the fragnet"},
+    "finish_delay_cd": {"step": "wi", "path": "fragnet.impact.project_finish.delay_cd", "format": "n1", "unit": "cd", "meaning": "finish after - before"},
+    "finish_delay_wd": {"step": "wi", "path": "fragnet.impact.project_finish.delay_wd", "format": "n1", "unit": "wd proj", "meaning": "same, working days of the project calendar"},
+    "finish_activity": {"step": "wi", "path": "fragnet.impact.project_finish.finish_activity", "format": "text", "meaning": "finish activity with the fragnet"},
+    "impact_calendar": {"step": "wi", "path": "fragnet.impact.calendar", "format": "text", "meaning": "project calendar of the working day delays"},
+    "ms_total": {"step": "wi", "path": "fragnet.impact.milestones_total", "format": "int", "unit": "count", "meaning": "milestones compared"},
+    "ms_delayed": {"step": "wi", "path": "fragnet.impact.milestones_delayed", "format": "int", "unit": "count", "meaning": "milestones the fragnet delays"},
+    "drives_finish": {"step": "wi", "path": "fragnet.driving_path.drives_finish", "format": "flag", "meaning": "a fragnet activity drives the project finish"},
+    "path_count": {"step": "wi", "path": "fragnet.driving_path.count", "format": "int", "unit": "count", "meaning": "activities on the driving path from the fragnet to the finish"},
+    "fc_definition": {"step": "wi", "path": "float_change.definition", "format": "text", "meaning": "definition of critical used"},
+    "critical_before": {"step": "wi", "path": "float_change.critical_before", "format": "int", "unit": "count", "meaning": "critical open activities before (existing ones)"},
+    "critical_after": {"step": "wi", "path": "float_change.critical_after", "format": "int", "unit": "count", "meaning": "same, with the fragnet"},
+    "became_critical": {"step": "wi", "path": "float_change.became_critical", "format": "int", "unit": "count", "meaning": "existing open activities that become critical"},
+    "changed_total": {"step": "wi", "path": "total", "format": "int", "unit": "count", "meaning": "existing activities whose dates or float move"},
+    "flag_count": {"step": "wi", "path": "assumptions.flag_count", "format": "int", "unit": "count", "meaning": "assumption flags raised"},
+    "dcma_failed_before": {"step": "wi", "path": "assumptions.dcma.failed_before", "format": "list", "none": "none", "meaning": "DCMA checks failed on the last F9"},
+    "dcma_failed_after": {"step": "wi", "path": "assumptions.dcma.failed_after", "format": "list", "none": "none", "meaning": "DCMA checks failed with the fragnet"},
+    "dcma_newly_failed": {"step": "wi", "path": "assumptions.dcma.newly_failed", "format": "list", "none": "none", "meaning": "checks the fragnet makes fail"},
+    "dcma_no_longer_failed": {"step": "wi", "path": "assumptions.dcma.no_longer_failed", "format": "list", "none": "none", "meaning": "checks the fragnet makes pass"},
+    "caveat": {"step": "wi", "path": "caveat", "format": "text", "meaning": "what the engine dates do not check"}
+  },
+  "tables": {
+    "edits": {"step": "wi", "rows": "edits", "cap": 40, "noun": "edits", "empty": "No edit.", "meaning": "The fragnet as the engine applied it, in order.", "columns": [
+      {"key": "edit", "head": "Edit as applied", "path": "", "format": "text"}]},
+    "fragnet": {"step": "wi", "rows": "fragnet.activities", "cap": 20, "noun": "fragnet activities", "empty": "No fragnet activity.", "meaning": "The fragnet activities with the engine's dates and float.", "columns": [
+      {"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+      {"key": "type", "head": "Type", "path": "task_type", "format": "text"},
+      {"key": "dur", "head": "Duration (d)", "path": "original_d", "format": "n1", "unit": "d"},
+      {"key": "es", "head": "Early start", "path": "early_start", "format": "date"},
+      {"key": "ef", "head": "Early finish", "path": "early_finish", "format": "date"},
+      {"key": "lf", "head": "Late finish", "path": "late_finish", "format": "date"},
+      {"key": "tf", "head": "Total float (d)", "path": "total_float_d", "format": "n1", "unit": "d"},
+      {"key": "ff", "head": "Free float (d)", "path": "free_float_d", "format": "n1", "unit": "d"},
+      {"key": "critical", "head": "Critical", "path": "critical", "format": "flag"},
+      {"key": "preds", "head": "Predecessors", "path": "predecessors", "format": "list", "none": "none"},
+      {"key": "succs", "head": "Successors", "path": "successors", "format": "list", "none": "none"}]},
+    "milestones": {"step": "wi", "rows": "fragnet.impact.milestones", "cap": 15, "noun": "milestones", "empty": "No open milestone to compare.", "meaning": "Milestones before and after the fragnet, most delayed first.", "columns": [
+      {"key": "activity", "head": "Milestone", "path": ["task_code", "task_name"], "format": "id_name"},
+      {"key": "before", "head": "Before", "path": "date_before", "format": "date"},
+      {"key": "after", "head": "After", "path": "date_after", "format": "date"},
+      {"key": "delay_cd", "head": "Delay (cd)", "path": "delay_cd", "format": "n1", "unit": "cd"},
+      {"key": "delay_wd", "head": "Delay (wd proj)", "path": "delay_wd", "format": "n1", "unit": "wd proj"}]},
+    "path": {"step": "wi", "rows": "fragnet.driving_path.rows", "cap": 30, "noun": "activities of the driving path", "empty": "No fragnet activity drives the project finish.", "meaning": "From the fragnet to the project finish, in network order.", "columns": [
+      {"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+      {"key": "fragnet", "head": "Fragnet", "path": "fragnet", "format": "flag"},
+      {"key": "es", "head": "Early start", "path": "early_start", "format": "date"},
+      {"key": "ef", "head": "Early finish", "path": "early_finish", "format": "date"},
+      {"key": "tf", "head": "Total float (d)", "path": "total_float_d", "format": "n1", "unit": "d"},
+      {"key": "by", "head": "Driven by", "path": "driven_by", "format": "list", "none": "none"},
+      {"key": "fin", "head": "On the finish", "path": "on_project_finish", "format": "flag"}]},
+    "became": {"step": "wi", "rows": "float_change.became_critical_rows", "cap": 10, "noun": "activities", "empty": "No existing activity becomes critical.", "meaning": "Existing open activities that become critical.", "columns": [
+      {"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+      {"key": "tf_before", "head": "Total float before (d)", "path": "total_float_d_before", "format": "n1", "unit": "d"},
+      {"key": "tf_after", "head": "Total float after (d)", "path": "total_float_d_after", "format": "n1", "unit": "d"}]},
+    "changed": {"step": "wi", "rows": "rows", "cap": 10, "noun": "activities that move", "empty": "No existing activity moves.", "meaning": "Existing activities whose dates or float move, largest finish change first.", "columns": [
+      {"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+      {"key": "ef_before", "head": "Early finish before", "path": "early_finish_before", "format": "date"},
+      {"key": "ef_after", "head": "Early finish after", "path": "early_finish_after", "format": "date"},
+      {"key": "delta_cd", "head": "Finish change (cd)", "path": "finish_delta_cd", "format": "n1", "unit": "cd"},
+      {"key": "tf_before", "head": "Total float before (d)", "path": "total_float_d_before", "format": "n1", "unit": "d"},
+      {"key": "tf_after", "head": "Total float after (d)", "path": "total_float_d_after", "format": "n1", "unit": "d"}]},
+    "open_ends": {"step": "wi", "rows": "assumptions.open_ends", "cap": 10, "noun": "open ends", "empty": "No open end: every fragnet activity has a predecessor and a successor.", "meaning": "Activities left without a predecessor or a successor.", "columns": [
+      {"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+      {"key": "why", "head": "Left with", "path": "left_with", "format": "text"},
+      {"key": "edit", "head": "Edit", "path": "edit", "format": "text"}]}
+  },
+  "checks": [
+    {"equal": ["cv.schedule_state.data_date", "wi.schedule_state.data_date"], "text": "same data date"},
+    {"equal": ["cv.match_rate", "wi.engine.match_rate"], "text": "same engine match rate"},
+    {"equal": ["cv.project_finish.stored", "wi.project_finish.before", "wi.fragnet.impact.project_finish.before"], "text": "project finish before the fragnet = the last F9"},
+    {"equal": ["wi.project_finish.after", "wi.fragnet.impact.project_finish.after"], "text": "project finish with the fragnet"}
+  ]
+}

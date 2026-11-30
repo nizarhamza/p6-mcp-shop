@@ -2,7 +2,8 @@
 arguments (H2), {work} (H3), optional steps (H4), dict tables (H5), scalar rows (H6), {=step.path} arguments
 (H7), skills without a project (H8), write tools as dry runs only (H9), no state between skills (H10), [if:]
 on numbers (H11), steps made only when an optional argument is given (H12), list arguments from values separated
-by commas (H13), the last item of a list in a path (H14)."""
+by commas (H13), the last item of a list in a path (H14), arguments built into a JSON value (H15), more golden
+examples (H16)."""
 
 from __future__ import annotations
 
@@ -259,3 +260,43 @@ def test_h14_the_last_item_of_a_list():
         golden.get(res, "rows.-3")
     with pytest.raises(golden.Missing):
         golden.get({"rows": []}, "rows.-1")
+
+
+def test_h15_an_argument_built_into_a_json_value():
+    meta = {"name": "x", "title": "X", "args": [
+        {"name": "project", "description": "P"},
+        {"name": "fragnet", "description": "F", "builds": "the fragnet edits"},
+        {"name": "risks", "description": "R", "default": "", "builds": "the risk events"}]}
+    spec = {"spec": 1, "steps": [{"id": "wi", "tool": "t_wi", "args": {"project": "{project}", "edits": "{fragnet}",
+                                                                       "risks": "{risks}", "more": ["{risks}"]}}]}
+    s = skill(spec, "Run.\n", meta)
+    assert golden.problems(s) == []
+    built = golden.built_args(meta)
+    assert built == {"fragnet": "the fragnet edits", "risks": "the risk events"}
+    edits = [{"op": "add_activity", "task_code": "N1"}, {"op": "add_link", "predecessor_code": "A1"}]
+    step = spec["steps"][0]
+    got = golden.call_args(step, {"project": "P", "fragnet": edits, "risks": ""}, set(), None, built)
+    assert got == {"project": "P", "edits": edits}  # the value as given; an empty one left out (a list too)
+    assert got["edits"] is not edits  # a copy: a tool never changes the example arguments
+    got = golden.call_args(step, {"project": "P", "fragnet": '[{"op": "x"}]', "risks": '[{"id": "R1"}]'}, set(), None,
+                           built)
+    assert got == {"project": "P", "edits": [{"op": "x"}], "risks": [{"id": "R1"}], "more": [{"id": "R1"}]}
+    text = golden.steps_text(spec, set(), golden.optional_args(meta), built)
+    assert text.startswith('1. wi = t_wi(project="{project}", edits=<the fragnet edits>, risks=<the risk events>, '
+                           'more=[<the risk events>]). <the fragnet edits> is a JSON value you build from the argument '
+                           'fragnet as this skill says (never its text). <the risk events> is a JSON value')
+    assert "{fragnet}" not in text and "{risks}" not in text
+    bad = copy.deepcopy(spec)
+    bad["steps"][0]["args"]["note"] = "edits {fragnet}"
+    errs = golden.problems(skill(bad, "Run {risks}.\n", meta))
+    assert "step wi: {fragnet} builds a JSON value: write it alone, never inside a text" in errs
+    assert "report.md: {risks} builds a JSON value: show it through a slot of the call that echoes it" in errs
+
+
+def test_h16_more_golden_examples(demo):
+    meta = dict(META, example_args={"project": "DEMO", "task_code": "A1"},
+                more_examples=[{"about": "a longer delay", "args": {"delay_days": "20"}}])
+    s = skill({"spec": 1, "steps": []}, "", meta)
+    assert golden.n_examples(s) == 2 and golden.n_examples(skill({"spec": 1, "steps": []}, "")) == 1
+    assert golden.example_args(s) == {"project": "DEMO", "baseline": "", "task_code": "A1", "delay_days": "10"}
+    assert golden.example_args(s, 1) == {"project": "DEMO", "baseline": "", "task_code": "A1", "delay_days": "20"}

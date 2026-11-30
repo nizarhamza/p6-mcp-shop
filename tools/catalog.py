@@ -166,7 +166,8 @@ def core_item(skill: dict, example: str) -> dict:
     generated from spec.json and the example report (min_app_version from meta.json)."""
     import golden
     meta = skill["meta"]
-    calls = golden.steps_text(skill["spec"], golden.numeric_args(meta), golden.optional_args(meta))
+    calls = golden.steps_text(skill["spec"], golden.numeric_args(meta), golden.optional_args(meta),
+                              golden.built_args(meta))
     texts = {"reference/report.md": skill["report"], "reference/checks.md": skill["checks"],
              "reference/spec.json": skill["spec_text"], "reference/fields.md": golden.fields_md(skill),
              "reference/example.md": example}

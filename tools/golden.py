@@ -9,6 +9,7 @@ dependencies installed. The server is pointed at a throwaway config and database
 settings. Write tools only run as dry runs (the database file stays byte-identical).
 
     python tools/golden.py render <name>    # print the rendering of src/<name> on the demo project
+    python tools/golden.py render <name> --example 2    # the second golden run (meta.json more_examples)
     python tools/golden.py verify <name>    # render, limits, house rules and the oracles of one skill
     python tools/golden.py check            # every example.md equal to its rendering (exit 1 otherwise)
 
@@ -17,13 +18,17 @@ spec.json (the format is documented in docs/AUTHORING.md):
             argument; an empty one is left out; alone as a list item, one item per value separated by commas,
             and a list left with no item is left out) and {=step.path} (a field of an earlier result; a null
             one skips the step); optional: an error of the call is kept as {error}, its slots are null; when:
-            an optional argument (default "") that must be given, else the step is skipped
+            an optional argument (default "") that must be given, else the step is skipped. An argument with
+            "builds" in meta.json (a JSON value the model builds from the user's text, such as a list of edits)
+            is passed as that value: "{arg}" alone, or alone as a list item (its items are added)
     slots   {name: {step, path, format, unit, none, meaning}}: path = dotted keys (and list indexes, -1 = the
             last item)
     tables  {name: {step, rows, cap, noun, empty, filter, totals, meaning, columns [{key, head, path, format,
             unit, none, in_totals}]}}: rows names a list (or a dict: one row per item, its key in _key, a
             plain value in _value); a column path "" is the row itself (lists of texts)
     checks  [{equal: ["step.path", ...], text}]
+meta.json more_examples [{about, args}]: more golden runs (args over example_args), checked by the oracles and
+not published (example.md is the first run).
 report.md: {slot} and {arg} placeholders, a line [table: name], blocks [if: slot] ... [end if] and
 [if not: slot] ... [end if] (kept when the slot's value is true, resp. false: true, a number other than 0,
 a text or list that is not empty).
@@ -32,6 +37,7 @@ a text or list that is not empty).
 from __future__ import annotations
 
 import argparse
+import copy
 import inspect
 import json
 import os
@@ -181,6 +187,7 @@ def problems(skill: dict, tool_params: dict | None = None) -> list[str]:
     names} to check the step arguments."""
     spec, meta, errs = skill["spec"], skill["meta"], []
     args = {a["name"] for a in meta.get("args", [])}
+    built = built_args(meta)
     if spec.get("spec") != SPEC_VERSION:
         errs.append(f"spec must be {SPEC_VERSION}")
     steps = {}
@@ -206,6 +213,8 @@ def problems(skill: dict, tool_params: dict | None = None) -> list[str]:
                     errs.append(f"step {st['id']}: {{={r.group(1)}...}} must name an earlier step")
             errs += [f"step {st['id']}: {{{a}}} is not an argument of the skill" for a in SLOT_RE.findall(text)
                      if a not in args]
+            errs += [f"step {st['id']}: {{{a}}} builds a JSON value: write it alone, never inside a text"
+                     for a in SLOT_RE.findall(text) if a in built and not ARG_ONLY.fullmatch(text)]
         steps[st["id"]] = st
     if not steps:
         errs.append("no steps")
@@ -267,6 +276,8 @@ def problems(skill: dict, tool_params: dict | None = None) -> list[str]:
     report = skill["report"]
     used = set(SLOT_RE.findall(report))
     errs += [f"report.md: {{{s}}} is not a slot or an argument" for s in sorted(used - set(slots) - args)]
+    errs += [f"report.md: {{{s}}} builds a JSON value: show it through a slot of the call that echoes it"
+             for s in sorted(used & set(built))]
     errs += [f"slot {s}: the name of an argument" for s in sorted(set(slots) & args)]
     lines = report.splitlines()
     tables_used, open_if = set(), None
@@ -396,15 +407,32 @@ def numeric_args(meta: dict) -> set:
     return {a["name"] for a in meta.get("args", []) if re.fullmatch(r"\d+", str(a.get("default") or ""))}
 
 
-def call_args(step: dict, args: dict, numeric: set = frozenset(), results: dict | None = None) -> dict:
+def built_args(meta: dict) -> dict:
+    """{argument: what it builds}: arguments the model turns into a JSON value (meta.json args "builds", such as
+    "the fragnet edits"): the user gives text, the call takes the value built from it."""
+    return {a["name"]: a["builds"] for a in meta.get("args", []) if a.get("builds")}
+
+
+def _built(val):
+    """The JSON value of a built argument (None when empty; a text is read as JSON)."""
+    if val in (None, ""):
+        return None
+    return json.loads(val) if isinstance(val, str) else copy.deepcopy(val)
+
+
+def call_args(step: dict, args: dict, numeric: set = frozenset(), results: dict | None = None,
+              built: dict | set = frozenset()) -> dict:
     """The step's arguments filled in, lists and dicts too: "{arg}" alone gives the argument (a number for a
     numeric argument; an empty one leaves its key out; alone as a list item, one item per value separated by
-    commas: ["{updates}"] gives ["A", "B"]; a list whose items were all empty arguments leaves its key out),
-    "{=step.path}" alone the field of an earlier result (null or missing: _Skip), other text has its {arg}
-    fields replaced."""
+    commas: ["{updates}"] gives ["A", "B"]; a list whose items were all empty arguments leaves its key out;
+    a built argument gives its JSON value, its items added when it is alone as a list item), "{=step.path}"
+    alone the field of an earlier result (null or missing: _Skip), other text has its {arg} fields replaced."""
     def fill(v):
         if isinstance(v, str):
             m = ARG_ONLY.fullmatch(v)
+            if m and m.group(1) in built:
+                val = _built(args.get(m.group(1)))
+                return _OMIT if val is None else val
             if m:
                 val = args.get(m.group(1))
                 if val in (None, ""):
@@ -424,6 +452,10 @@ def call_args(step: dict, args: dict, numeric: set = frozenset(), results: dict 
             out = []
             for y in v:
                 m = ARG_ONLY.fullmatch(y) if isinstance(y, str) else None
+                if m and m.group(1) in built:  # a built value: its items (a list) or itself
+                    val = _built(args.get(m.group(1)))
+                    out += [] if val is None else val if isinstance(val, list) else [val]
+                    continue
                 if m and m.group(1) not in numeric:  # one item per value separated by commas
                     out += [p.strip() for p in str(args.get(m.group(1)) or "").split(",") if p.strip()]
                     continue
@@ -437,7 +469,7 @@ def call_args(step: dict, args: dict, numeric: set = frozenset(), results: dict 
     return fill(step["args"])
 
 
-def run_steps(spec: dict, args: dict, call, numeric: set = frozenset()) -> dict:
+def run_steps(spec: dict, args: dict, call, numeric: set = frozenset(), built: dict | set = frozenset()) -> dict:
     """{step id: tool result}; call(tool, **kwargs) runs one tool. A step whose {=step.path} argument is
     null, or whose when argument is empty, is skipped, and the ValueError of an optional step is kept: each
     gives {error, _failed: true}."""
@@ -447,7 +479,7 @@ def run_steps(spec: dict, args: dict, call, numeric: set = frozenset()) -> dict:
             results[st["id"]] = {"error": f"skipped: {st['when']} is empty", "_failed": True}
             continue
         try:
-            kw = call_args(st, args, numeric, results)
+            kw = call_args(st, args, numeric, results, built)
         except _Skip as e:
             results[st["id"]] = {"error": f"skipped: {e.args[0]} is empty", "_failed": True}
             continue
@@ -592,8 +624,10 @@ def render(skill: dict, results: dict, args: dict) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 
-def _lit(v, numeric: set) -> str:
-    """An argument value as the call list writes it (JSON, a numeric {arg} without quotes)."""
+def _lit(v, numeric: set, built: dict | None = None) -> str:
+    """An argument value as the call list writes it (JSON, a numeric {arg} without quotes, a built argument as
+    <what it builds>)."""
+    built = built or {}
     if isinstance(v, bool):
         return "true" if v else "false"
     if v is None:
@@ -605,27 +639,33 @@ def _lit(v, numeric: set) -> str:
         r = REF_ONLY.fullmatch(v)
         if r:
             return f"<{r.group(1)}.{r.group(2)}>"  # a field of an earlier result (no brace: the app fills every field)
+        if m and m.group(1) in built:
+            return f"<{built[m.group(1)]}>"
         return v if m and m.group(1) in numeric else json.dumps(v)
     if isinstance(v, list):
-        return "[" + ", ".join(_lit(x, numeric) for x in v) + "]"
-    return "{" + ", ".join(f"{json.dumps(k)}: {_lit(x, numeric)}" for k, x in v.items()) + "}"
+        return "[" + ", ".join(_lit(x, numeric, built) for x in v) + "]"
+    return "{" + ", ".join(f"{json.dumps(k)}: {_lit(x, numeric, built)}" for k, x in v.items()) + "}"
 
 
-def steps_text(spec: dict, numeric: set = frozenset(), optional: set = frozenset()) -> str:
+def steps_text(spec: dict, numeric: set = frozenset(), optional: set = frozenset(), built: dict | None = None) -> str:
     """The numbered calls of spec.json for template.md ([steps]): p6_tool(name="{arg}", limit=15), with
-    what to do for an optional call, a {=step.path} argument and an empty argument."""
-    lines, empty = [], set()
+    what to do for an optional call, a {=step.path} argument, a built argument and an empty argument."""
+    lines, empty, built = [], set(), built or {}
     for i, st in enumerate(spec["steps"], 1):
-        parts = [f"{k}={_lit(v, numeric)}" for k, v in st["args"].items()]
+        parts = [f"{k}={_lit(v, numeric, built)}" for k, v in st["args"].items()]
         why = f": {st['why']}" if st.get("why") else ""
         line = f"{i}. {st['id']} = {st['tool']}({', '.join(parts)}){why}"
         refs = sorted({(m.group(1), m.group(2)) for s in _strings(st["args"]) for m in REF_ONLY.finditer(s)})
         for step, path in refs:
             line += (f". <{step}.{path}> is the field {path} of the result of {step}: when it is null or missing, "
                      "skip this call (its fields are null)")
+        for name in sorted({a for s in _strings(st["args"]) for a in SLOT_RE.findall(s) if a in built}):
+            line += (f". <{built[name]}> is a JSON value you build from the argument {name} as this skill says "
+                     "(never its text)")
         for k, v in st["args"].items():
             items = sorted({m.group(1) for y in v if isinstance(y, str) for m in [ARG_ONLY.fullmatch(y)]
-                            if m and m.group(1) not in numeric}) if isinstance(v, list) else []
+                            if m and m.group(1) not in numeric and m.group(1) not in built}) \
+                if isinstance(v, list) else []
             if items:
                 line += (f". In {k}=[...], write one list item per value of the argument {' and '.join(items)} "
                          f"(values separated by commas: \"A,B\" gives \"A\", \"B\"); leave {k} out when it is empty")
@@ -652,12 +692,14 @@ def fields_md(skill: dict) -> str:
     out = [f"# Fields of {meta['title']}", "",
            ("Generated from reference/spec.json by the catalog build. Each slot of reference/report.md is copied "
             "from one field of one call; write it in its format, never compute it."), "", "## Calls", "",
-           steps_text(spec, numeric_args(meta), optional_args(meta)), "", "## Formats", ""]
+           steps_text(spec, numeric_args(meta), optional_args(meta), built_args(meta)), "", "## Formats", ""]
     out += [f"- {k}: {v}" for k, v in FORMATS.items()]
     out += ["- A null value is written as the slot's or column's none text (n/a unless stated).",
             "- [if: slot] is true for true, a number other than 0, a text or list that is not empty.", "",
             "## Arguments", ""]
-    out += [f"- {{{a['name']}}}: {a['description']}, as given" for a in meta.get("args", [])]
+    out += [f"- {{{a['name']}}}: {a['description']}, as given" + (f"; the calls take <{a['builds']}> built from it"
+                                                                  if a.get("builds") else "")
+            for a in meta.get("args", [])]
     out += ["", "## Units", ""]
     used = {d.get("unit") for d in spec.get("slots", {}).values()} | {
         c.get("unit") for tb in spec.get("tables", {}).values() for c in tb["columns"]}
@@ -749,13 +791,21 @@ def reset_outputs() -> None:
             os.remove(path)
 
 
-def example_args(skill: dict) -> dict:
-    """The skill's arguments on the demo: defaults, then meta.json example_args ({work} = the work folder)."""
+def example_args(skill: dict, k: int = 0) -> dict:
+    """The skill's arguments on the demo: defaults, then meta.json example_args ({work} = the work folder); k > 0:
+    then the args of more_examples[k - 1]."""
     work = demo()["work"]
     args = {a["name"]: a.get("default") for a in skill["meta"].get("args", [])}
-    for k, v in (skill["meta"].get("example_args") or {}).items():
-        args[k] = v.replace("{work}/", work + os.sep).replace("{work}", work) if isinstance(v, str) else v
+    more = [x["args"] for x in skill["meta"].get("more_examples", [])[k - 1:k]] if k else []
+    for given in [skill["meta"].get("example_args") or {}] + more:
+        for name, v in given.items():
+            args[name] = v.replace("{work}/", work + os.sep).replace("{work}", work) if isinstance(v, str) else v
     return args
+
+
+def n_examples(skill: dict) -> int:
+    """Golden runs of a skill: example_args (published as example.md), then each of meta.json more_examples."""
+    return 1 + len(skill["meta"].get("more_examples", []))
 
 
 def mask(text: str) -> str:
@@ -766,15 +816,16 @@ def mask(text: str) -> str:
     return text.replace(WORK_SHOWN + "/", WORK_SHOWN + "\\")  # a file in it reads the same on Linux and Windows
 
 
-def golden(skill: dict) -> tuple[str, dict, dict]:
-    """(rendering, step results, raw slot values) of a skill on the demo project (example_args of meta.json)."""
+def golden(skill: dict, k: int = 0) -> tuple[str, dict, dict]:
+    """(rendering, step results, raw slot values) of a skill on the demo project (example_args of meta.json; k > 0:
+    more_examples[k - 1])."""
     d = demo()
     errs = problems(skill, d["params"])
     if errs:
         raise ValueError(f"src/{skill['name']}: " + "; ".join(errs))
     reset_outputs()
-    args = example_args(skill)
-    results = run_steps(skill["spec"], args, d["call"], numeric_args(skill["meta"]))
+    args = example_args(skill, k)
+    results = run_steps(skill["spec"], args, d["call"], numeric_args(skill["meta"]), built_args(skill["meta"]))
     bad = check_results(skill["spec"], results)
     if bad:
         raise ValueError(f"src/{skill['name']}: " + "; ".join(bad))
@@ -793,25 +844,35 @@ def verify(name: str) -> list[str]:
         text, results, raw = golden(skill)
     except (ValueError, Missing) as e:
         return [str(e)]
+    errs = compare(name, skill, results, raw, example_args(skill), demo())
+    for k in range(1, n_examples(skill)):  # more golden runs: oracles only (not published)
+        try:
+            more = golden(skill, k)
+        except (ValueError, Missing) as e:
+            errs.append(f"example {k + 1}: {e}")
+            continue
+        errs += [f"example {k + 1}: {e}" for e in compare(name, skill, more[1], more[2], example_args(skill, k), demo())]
     item = catalog.core_item(skill, text)
-    errs = [f"limits: {e}" for e in skills.check_skill(item, strict=True)]
+    errs += [f"limits: {e}" for e in skills.check_skill(item, strict=True)]
     errs += [e for p, t in [("template.md", item["template"])] + [(f["path"], f["text"]) for f in item["files"]]
              for e in catalog.text_problems(p, t)]
     house = getattr(skills, "house_problems", None)
     if house is not None:
         errs += house(skills.from_config(shop.to_stored(item)), lambda t: demo()["params"].get(t, ()))
-    return errs + compare(name, skill, results, raw, example_args(skill), demo())
+    return errs
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="golden")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("render").add_argument("name")
+    r = sub.add_parser("render")
+    r.add_argument("name")
+    r.add_argument("--example", type=int, default=1, help="golden run: 1 = example_args, 2 = more_examples[0]...")
     sub.add_parser("verify").add_argument("name")
     sub.add_parser("check")
     a = ap.parse_args(argv)
     if a.cmd == "render":
-        sys.stdout.write(golden(load(a.name))[0])
+        sys.stdout.write(golden(load(a.name), a.example - 1)[0])
         return 0
     if a.cmd == "verify":
         errs = verify(a.name)

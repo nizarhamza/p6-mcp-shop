@@ -37,7 +37,8 @@ independent oracle (`tests/oracles/<name>.py`: SQL on P6's tables, never the app
 
 ```
 src/<name>/
-  meta.json               name, title, description, args, min_app_version ("1.9.0"), example_args
+  meta.json               name, title, description, args, min_app_version ("1.9.0"), example_args,
+                          more_examples (optional)
   template.md             the SKILL.md workflow (at most 8,000 characters), with the lines [steps], [rules]
   reference/report.md     the report to fill: {slot} placeholders, [table: name] lines, [if: slot] blocks
   reference/checks.md     stop rules and checks before answering (written by hand)
@@ -59,11 +60,11 @@ Skills page stores it. The app fills every field of a template: the only braces 
 skill's
 argument placeholders (write "a slot name in curly braces", never `{slot}`).
 
-The core set (`core.json`) is the set of 17 skills: weekly-update-review, schedule-quality-audit,
+The core set (`core.json`) is the set of 18 skills: weekly-update-review, schedule-quality-audit,
 update-import-safely, delay-whatif, baseline-variance, export-dashboard, list, lookahead-brief,
 progress-earned-value, float-near-critical, milestone-tracker, resource-wbs-summary, since 1.10.0
-update-integrity-audit, schedule-risk and logic-date-integrity, and since 3.5.0 trend-report and
-resource-loading-review. The app bundles a copy of it for offline
+update-integrity-audit, schedule-risk and logic-date-integrity, since 3.5.0 trend-report and
+resource-loading-review, and since 3.6.0 time-impact-analysis. The app bundles a copy of it for offline
 first starts: after a catalog commit, run `python tools/bundle_core_skills.py <catalog>` in the MCP for
 Primavera P6 checkout.
 
@@ -115,6 +116,12 @@ why the markers are `[table: name]` and not HTML comments, and why tables use `|
     (`"projects": ["{updates}"]` with `A,B` gives `["A", "B"]`), for a tool parameter that takes a list; a
     list left with no item leaves its key out (`eps=` is then the other way to call the tool). The call
     list tells the model to do the same.
+  - An argument whose entry in `meta.json` args has `"builds": "<what>"` is one the model turns into a JSON
+    value from the user's text (the fragnet edits, the risk events): `"{arg}"` alone passes that value (alone as
+    a list item, its items), the call list writes it `<what>` and says to build it as the skill says, and the
+    template's "For this skill:" paragraph tells how (without braces). It is never part of a longer text and
+    never a placeholder of `report.md` (show what the call echoes instead). `example_args` gives the value
+    itself (a list or a dict, or JSON text); empty (default `""`) leaves the key out like any argument.
   - `"{=step.path}"` alone is a field of an earlier call's result (`"target": "{=late.rows.0.task_code}"`).
     When it is null or missing, or that call failed, the step is skipped: its result is `{error}`.
   - Every key must be a parameter of the tool. `dry_run`, `confirmation_token`, `confirmation_text` and
@@ -203,7 +210,10 @@ python -m pytest                                     # oracles, harness, build a
 
 PowerShell: `$env:PYTHONPATH = "..\p6mcp"`, then the same commands.
 
-`example_args` in `meta.json` give the arguments of the golden run; `{work}` in them is the harness work
+`example_args` in `meta.json` give the arguments of the golden run; `more_examples` (a list of
+`{"about": "...", "args": {...}}`, each over `example_args`) adds golden runs that the oracles check the same
+way but that are not published (`example.md` is the first run): use one when optional arguments add report
+parts, so the report without them stays the published example (`golden.py render <name> --example 2`). `{work}` in them is the harness work
 folder, which holds the demo database and the two demo XER files (`{work}/DEMO-SS225.xer`,
 `{work}/DEMO-SS225_BL.xer`) and receives output files (`{work}/DEMO-SS225.xlsx`). `example.md` shows that
 folder as `C:\P6\demo`. Before each skill's run the harness removes the health snapshots and output files an
