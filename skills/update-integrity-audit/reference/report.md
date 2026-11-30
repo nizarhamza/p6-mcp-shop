@@ -80,6 +80,14 @@ Previous update {must_before}, this update {must_after}: moved by {must_wd} work
 The data date did not move forward: previous update {dd_before}, this update {data_date}.
 [end if]
 
+## Calendars of this update
+
+The calendars this update uses (project, activity and resource calendars, and their base calendars) checked over {cal_span}. Findings: {cal_found}. Holiday gaps are project_holiday_worked (a holiday of the project calendar that another calendar works) and holiday_not_in_project (the reverse); work_week_differs is a work week other than the project calendar's; day_hours_stale is an hours per day that does not match the work week (durations and float in days use it).
+
+[table: cal_kinds]
+
+[table: cal_rows]
+
 ## Questions to raise with the contractor
 
 [if not: raised]
@@ -114,6 +122,9 @@ No flag was raised: there is no question to raise from this comparison.
 [end if]
 [if: n_del]
 - Deleted activities: why were activities that were in progress or critical deleted? Was their scope completed, moved or removed?
+[end if]
+[if: cal_found]
+- Calendar check (findings: {cal_found}): are the holidays, work weeks and hours per day of these calendars agreed, and do they match how the work is done?
 [end if]
 [if: n_dd]
 - Data date: why did the data date not move forward since the previous update?

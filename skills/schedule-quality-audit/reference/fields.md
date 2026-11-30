@@ -10,8 +10,9 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 4. dg = p6_dangling(project="{project}", limit=15): open starts and open finishes with a suggested link.
 5. rd = p6_redundant_links(project="{project}", limit=15): links that are candidates for removal.
 6. fa = p6_float_analysis(project="{project}"): total and free float distribution of the open activities.
-7. fo_neg = p6_float_origin(project="{project}", task_code=<hc.checks.negative_float.worst.task_code>, limit=1): where the lowest negative float comes from. <hc.checks.negative_float.worst.task_code> is the field checks.negative_float.worst.task_code of the result of hc: when it is null or missing, skip this call (its fields are null).
-8. fo_high = p6_float_origin(project="{project}", task_code=<hc.checks.high_float.worst.task_code>, limit=1): where the highest float comes from. <hc.checks.high_float.worst.task_code> is the field checks.high_float.worst.task_code of the result of hc: when it is null or missing, skip this call (its fields are null).
+7. cal = p6_calendar_check(project="{project}", limit=10): calendars used: holiday gaps, work weeks, hours per day.
+8. fo_neg = p6_float_origin(project="{project}", task_code=<hc.checks.negative_float.worst.task_code>, limit=1): where the lowest negative float comes from. <hc.checks.negative_float.worst.task_code> is the field checks.negative_float.worst.task_code of the result of hc: when it is null or missing, skip this call (its fields are null).
+9. fo_high = p6_float_origin(project="{project}", task_code=<hc.checks.high_float.worst.task_code>, limit=1): where the highest float comes from. <hc.checks.high_float.worst.task_code> is the field checks.high_float.worst.task_code of the result of hc: when it is null or missing, skip this call (its fields are null).
 
 ## Formats
 
@@ -53,15 +54,15 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 | score_pct | hc.score.pct_passed | % | pct1 | n/a | passed / evaluated checks |
 | threshold_source | hc.threshold_source |  | text | n/a | PROJPROP schedule_check or DCMA defaults |
 | baseline | hc.baseline.project |  | text | n/a | baseline of missed tasks and BEI |
-| open_activities | hc.open_incomplete_activities | count | int | n/a | open activities: not completed, LOE and WBS summary left out |
+| open_activities | hc.open_incomplete_activities | count | int | n/a | not completed, LOE and WBS summary left out |
 | cpt_activity | hc.['checks.critical_path_test.activity', 'checks.critical_path_test.activity_name'] |  | id_name | n/a | activity delayed by the critical path test |
 | lags | hc.checks.lags.count | count | int | n/a | links (open successor) with a positive lag |
 | high_float | hc.checks.high_float.count | count | int | n/a | open activities above the high float limit |
 | missed | hc.checks.missed_tasks.count | count | int | n/a | baseline activities due that are missed |
-| trend_error | tr.error |  | text | n/a | why there is no trend (null when there is one) |
-| dangling | dg.total | count | int | n/a | open starts plus open finishes (an activity with both counts twice) |
+| trend_error | tr.error |  | text | n/a | why there is no trend |
+| dangling | dg.total | count | int | n/a | open starts plus open finishes |
 | redundant | rd.total | count | int | n/a | links that are candidates for removal |
-| red_side_effects | rd.side_effects.count | count | int | n/a | open activities left without predecessor or successor if all were removed |
+| red_side_effects | rd.side_effects.count | count | int | n/a | open activities left without logic if all were removed |
 | tf_min | fa.stats.tf_min_d | d | n1 | n/a | lowest total float |
 | tf_max | fa.stats.tf_max_d | d | n1 | n/a | highest total float |
 | tf_negative | fa.stats.negative_tf | count | int | n/a | open activities with negative total float |
@@ -75,10 +76,12 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 | fs_pass | hc.checks.fs_links.pass |  | flag | n/a | fs_links passes |
 | neg_expl | fo_neg.explanation |  | text | n/a | where the lowest negative float comes from |
 | high_expl | fo_high.explanation |  | text | n/a | where the highest float comes from |
+| cal_span | cal.span.basis |  | text | n/a | years checked |
+| cal_found | cal.total | count | int | n/a | calendar findings |
 
 ## Table dcma
 
-One row per check, in the order returned (DCMA 14 with logic_density, then key_dates, information only); Value for logic_density, cpli and bei.
+One row per check, in the order returned; Value for logic_density, cpli and bei.
 
 Rows: hc.checks, in the order returned, at most 17 (a dict gives one row per item: its key is _key, a plain value _value).
 When the list holds more than 17 items, add the line: Only the first 17 checks are shown.
@@ -96,7 +99,7 @@ No rows: write 'No check returned.' instead of the table (nothing when the call 
 
 ## Table trend
 
-One row per check: count at the previous audit and now, change, pass now.
+Count at the previous audit and now, change, pass now.
 
 Rows: tr.checks, in the order returned, at most 17 (a dict gives one row per item: its key is _key, a plain value _value).
 When the list holds more than 17 items, add the line: Only the first 17 checks are shown.
@@ -159,7 +162,7 @@ No rows: write 'No weighted check.' instead of the table (nothing when the call 
 
 ## Table float
 
-Total and free float of the open activities per range of days.
+Open activities per float range.
 
 Rows: fa.buckets, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
 When the list holds more than 10 items, add the line: Only the first 10 float ranges are shown.
@@ -173,9 +176,37 @@ No rows: write 'No open activity.' instead of the table (nothing when the call f
 | Free float | free_float | count | int | n/a |  |
 | Free float % | ff_pct | % | pct1 | n/a |  |
 
+## Table cal_kinds
+
+Findings per kind, every kind.
+
+Rows: cal.counts, in the order returned, at most 11 (a dict gives one row per item: its key is _key, a plain value _value).
+When the list holds more than 11 items, add the line: Only the first 11 kinds are shown.
+No rows: write 'No calendar check.' instead of the table (nothing when the call failed).
+
+| Column | Field (row path) | Unit | Format | None | In totals row |
+|-|-|-|-|-|-|
+| Calendar check | _key |  | text | n/a |  |
+| Findings | _value | count | int | n/a |  |
+
+## Table cal_rows
+
+By severity, kind, calendar, date.
+
+Rows: cal.rows, in the order returned, at most 10.
+When cal.next_offset is not null, add the line: Showing the first <returned> of <total> calendar findings. (returned and total of cal).
+No rows: write 'No calendar finding.' instead of the table (nothing when the call failed).
+
+| Column | Field (row path) | Unit | Format | None | In totals row |
+|-|-|-|-|-|-|
+| Finding | kind |  | text | n/a |  |
+| Calendar | calendar |  | text | n/a |  |
+| Date | date |  | date | n/a |  |
+| Detail | detail |  | text | n/a |  |
+
 ## Cross-checks (equal values)
 
-- same data date in every call: cv.schedule_state.data_date = hc.schedule_state.data_date = dg.schedule_state.data_date = rd.schedule_state.data_date = fa.schedule_state.data_date
+- same data date in every call: cv.schedule_state.data_date = hc.schedule_state.data_date = dg.schedule_state.data_date = rd.schedule_state.data_date = fa.schedule_state.data_date = cal.schedule_state.data_date
 - same open activities: hc.open_incomplete_activities = fa.scope.activities
 - same negative float count: hc.checks.negative_float.count = fa.stats.negative_tf
 - same open starts: hc.checks.logic.dangling.open_start.count = dg.counts.start

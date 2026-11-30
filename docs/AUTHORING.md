@@ -68,6 +68,10 @@ resource-loading-review, and since 3.6.0 time-impact-analysis. The app bundles a
 first starts: after a catalog commit, run `python tools/bundle_core_skills.py <catalog>` in the MCP for
 Primavera P6 checkout.
 
+A skill of `src/` whose name is not in `core.json` is built, tested and published the same way, but it is a
+shop skill: the app lists it on the Skill shop page and the user installs it (no `"core": true` in
+`index.json`, not bundled). Since 3.8.0 of the catalog: activity-logic-trace and lookahead-export.
+
 The version goes up by one only when the published content changes; a build with nothing new rewrites
 nothing, so `git status` stays clean (the check workflow fails otherwise). Built-in entries of older
 catalogs are removed. `index.json` flags the names of `core.json` with `"core": true`; a core name must have
@@ -197,7 +201,10 @@ Needs an MCP for Primavera P6 checkout with its tests (the demo fixture is `test
 `PYTHONPATH` and its dependencies installed (`pip install <checkout> pytest`, or the checkout's virtual
 environment). `P6MCP_SRC` names the checkout when `p6mcp` is imported from elsewhere. The harness builds the
 demo database in a temporary folder and points the app at it through a throwaway config: it never reads your
-settings or your databases.
+settings or your databases. Since 3.7.0 the app writes the notes, caveats, warnings and explanations of its
+tools in the language of its Language setting (auto = the Windows display language): the harness sets
+`P6MCP_TOOL_LANGUAGE=en` and `language` "en" in that config before any call, so a run on a Windows in another
+language renders the same English examples (it stops if the app still answers in another language).
 
 ```bash
 export PYTHONPATH=../p6mcp

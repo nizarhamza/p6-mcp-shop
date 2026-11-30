@@ -1,7 +1,29 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T08:52:58Z",
+  "generated_at": "2026-11-30T11:41:58Z",
   "skills": [
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
+      "name": "activity-logic-trace",
+      "title": "Activity logic trace",
+      "description": "Why an activity of a P6 project is where it is: its predecessors and successors, the driving predecessors and what starts each driving chain, the successors that set its late dates up to the source, and where its total float comes from (read only). Use when the user asks why an activity starts or finishes when it does, what drives it, what it drives or where its float comes from.",
+      "tools": [
+        "p6_driving_path",
+        "p6_float_origin",
+        "p6_get_activity",
+        "p6_get_relationships",
+        "p6_list_projects",
+        "p6_query_activities"
+      ],
+      "writes": false,
+      "min_app_version": "2.1.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-11-30T11:41:58Z",
+      "sha256": "5306a4f7eb8ef103a7f0bb5c0491fa21eaabe8d22a3c187a6f78a1c7a8d645a1"
+    },
     {
       "schema": 1,
       "kind": "p6mcp-skill",
@@ -148,6 +170,25 @@
     {
       "schema": 1,
       "kind": "p6mcp-skill",
+      "name": "lookahead-export",
+      "title": "Look-ahead workbook",
+      "description": "Look-ahead of a P6 project as a printable Excel workbook (activities grouped by WBS with a day or week bar grid; the database is never written), then a short summary of the window, the rows written, the counts per category, the critical activities and the warnings. Use when the user asks for a look-ahead to print or share, a look-ahead in Excel or a short-term plan as a file.",
+      "tools": [
+        "p6_export_lookahead",
+        "p6_list_projects",
+        "p6_lookahead"
+      ],
+      "writes": false,
+      "min_app_version": "3.4.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-11-30T11:41:58Z",
+      "sha256": "02e0ab5df23a6d270e2ec1fe28cab3611ddfbd4ae6defebd8984ee50aaaf8c7d"
+    },
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
       "name": "milestone-tracker",
       "title": "Milestone tracker",
       "description": "Milestones of a P6 project against its baseline: dates, variance in working and calendar days, float and critical flags, the open milestones most late and what drives the first one; with contract milestones given, their constraints, predecessors and float origin (the database is never written). Use when the user asks about milestones, key dates, contract milestones or how the milestones compare with the baseline.",
@@ -231,8 +272,9 @@
       "kind": "p6mcp-skill",
       "name": "schedule-quality-audit",
       "title": "Schedule quality audit",
-      "description": "DCMA 14 quality audit of a P6 project: score and weighted grade, checks against their thresholds, engine check, trend since the previous audit, dangling ends, redundant links and float profile, with fixes proposed only. Use when the user asks to audit, check or score the quality of a schedule.",
+      "description": "DCMA 14 quality audit of a P6 project: score and weighted grade, checks against their thresholds, engine check, trend since the previous audit, dangling ends, redundant links, float profile and calendar check (holiday gaps, work weeks, hours per day), with fixes proposed only. Use when the user asks to audit, check or score the quality of a schedule.",
       "tools": [
+        "p6_calendar_check",
         "p6_cpm_validate",
         "p6_dangling",
         "p6_float_analysis",
@@ -243,13 +285,13 @@
         "p6_redundant_links"
       ],
       "writes": false,
-      "min_app_version": "1.10.0",
+      "min_app_version": "3.4.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-11-30T08:52:58Z",
+      "version": 5,
+      "published_at": "2026-11-30T11:41:58Z",
       "core": true,
-      "sha256": "55258a0eceed450b0e16dd29b47d79bd3cb4512e281135a2221d8c084d2b086d"
+      "sha256": "8af105f27062938f23d6855eb33422917a5c15f6f462c1975f3243c16c79c4d8"
     },
     {
       "schema": 1,
@@ -337,20 +379,21 @@
       "kind": "p6mcp-skill",
       "name": "update-integrity-audit",
       "title": "Update integrity audit",
-      "description": "Integrity audit of a P6 schedule update against the previous update: open ends tied to the finish, constraints removed to clear negative float, must finish date moved, actual dates rewritten, durations cut, critical links removed, link types, lags, options and calendars changed, activities deleted, data date, with the questions to raise with the contractor (read only). Use when the user asks to review or audit a submitted update, or what changed in it that needs explaining.",
+      "description": "Integrity audit of a P6 schedule update against the previous update: open ends tied to the finish, constraints removed to clear negative float, must finish date moved, actual dates rewritten, durations cut, critical links removed, link types, lags, options and calendars changed, activities deleted, data date, a calendar check of the update (holiday gaps, work weeks, hours per day), with the questions to raise with the contractor (read only). Use when the user asks to review or audit a submitted update, or what changed in it that needs explaining.",
       "tools": [
+        "p6_calendar_check",
         "p6_compare_projects",
         "p6_list_projects",
         "p6_update_integrity"
       ],
       "writes": false,
-      "min_app_version": "1.10.0",
+      "min_app_version": "3.4.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-10-29T09:46:05Z",
+      "version": 2,
+      "published_at": "2026-11-30T11:41:58Z",
       "core": true,
-      "sha256": "11bd4b6f4139eb31465990dd64a4fdd1c2175c91cccedb3bc5099c3255522873"
+      "sha256": "09e113677bdfaf610b0878a954abe08535b65e78a7b07cd1afd903add78f6247"
     },
     {
       "schema": 1,

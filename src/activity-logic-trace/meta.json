@@ -1,0 +1,12 @@
+{
+  "name": "activity-logic-trace",
+  "title": "Activity logic trace",
+  "description": "Why an activity of a P6 project is where it is: its predecessors and successors, the driving predecessors and what starts each driving chain, the successors that set its late dates up to the source, and where its total float comes from (read only). Use when the user asks why an activity starts or finishes when it does, what drives it, what it drives or where its float comes from.",
+  "args": [
+    {"name": "project", "description": "Project ID as shown in P6", "default": null},
+    {"name": "task_code", "description": "Activity ID of the activity to trace", "default": null}
+  ],
+  "min_app_version": "2.1.0",
+  "example_args": {"project": "DEMO-SS225", "task_code": "CON-HV-1030"},
+  "more_examples": [{"about": "a completed activity: no float to explain", "args": {"task_code": "PM-1030"}}]
+}

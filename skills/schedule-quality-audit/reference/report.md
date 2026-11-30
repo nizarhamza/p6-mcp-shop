@@ -61,6 +61,14 @@ Total float of the open activities from {tf_min} d to {tf_max} d; negative: {tf_
 
 [table: float]
 
+## Calendars
+
+The calendars the project uses (project, activity and resource calendars, and their base calendars) checked over {cal_span}. Findings: {cal_found}. Holiday gaps are project_holiday_worked (a holiday of the project calendar that another calendar works) and holiday_not_in_project (the reverse); work_week_differs is a work week other than the project calendar's; day_hours_stale is an hours per day that does not match the work week (durations and float in days use it).
+
+[table: cal_kinds]
+
+[table: cal_rows]
+
 ## Proposed fixes
 
 Proposals only: nothing was changed. A fix is applied by the user in P6, or through a dry run that the user reads and confirms; then the project is rescheduled (F9) and audited again.
@@ -91,6 +99,9 @@ Proposals only: nothing was changed. A fix is applied by the user in P6, or thro
 [end if]
 [if not: fs_pass]
 - Relationship types: do not convert SS or FF ties to FS only to pass fs_links: a link type follows how the work overlaps.
+[end if]
+[if: cal_found]
+- Calendars (findings: {cal_found}): give the calendars the holidays and work week the work really follows (most often the project calendar's), and set the hours per day of a calendar to its work week; then reschedule (F9).
 [end if]
 [if: redundant]
 - Redundant links: {redundant} candidates. Remove only a link that does not drive (Drives no), and check the activities it would leave without logic.

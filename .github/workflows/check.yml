@@ -11,7 +11,9 @@ permissions:
 env:
   # MCP for Primavera P6 release whose rules, tools and demo fixture (tests/fixtures/make_demo.py) check the
   # catalog. The core skills need 1.9.0 or later (publish.yml is pinned to the same release).
-  P6MCP_REF: v3.6.0
+  P6MCP_REF: v3.7.0
+  # Tool messages in English whatever the system language (the golden harness also forces it).
+  P6MCP_TOOL_LANGUAGE: en
 
 jobs:
   check:

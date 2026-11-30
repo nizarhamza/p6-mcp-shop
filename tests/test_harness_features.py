@@ -3,7 +3,7 @@ arguments (H2), {work} (H3), optional steps (H4), dict tables (H5), scalar rows 
 (H7), skills without a project (H8), write tools as dry runs only (H9), no state between skills (H10), [if:]
 on numbers (H11), steps made only when an optional argument is given (H12), list arguments from values separated
 by commas (H13), the last item of a list in a path (H14), arguments built into a JSON value (H15), more golden
-examples (H16)."""
+examples (H16), tool messages in English (H17)."""
 
 from __future__ import annotations
 
@@ -300,3 +300,27 @@ def test_h16_more_golden_examples(demo):
     assert golden.n_examples(s) == 2 and golden.n_examples(skill({"spec": 1, "steps": []}, "")) == 1
     assert golden.example_args(s) == {"project": "DEMO", "baseline": "", "task_code": "A1", "delay_days": "10"}
     assert golden.example_args(s, 1) == {"project": "DEMO", "baseline": "", "task_code": "A1", "delay_days": "20"}
+
+
+def test_h17_tool_messages_in_english(demo):
+    """Since 3.7.0 notes, caveats and explanations follow the app's Language setting (auto = the Windows display
+    language): the harness forces English, so a French Windows renders the same example reports."""
+    pytest.importorskip("p6mcp.messages")
+    from p6mcp import config, messages
+    assert os.environ[golden.LANGUAGE_ENV] == "en" and messages.language() == "en"
+    assert (config.read_file(os.environ["P6MCP_CONFIG"])[0] or {}).get("language") == "en"
+
+    def note():
+        return demo["call"]("p6_lookahead", project="DEMO-SS225", limit=1)["note"]
+    english, env = note(), os.environ[golden.LANGUAGE_ENV]
+    try:  # a French environment renders French text; force_english puts English back
+        os.environ[golden.LANGUAGE_ENV] = "fr"
+        french = note()
+        golden.force_english(demo["server"])
+        again = note()
+    finally:
+        os.environ[golden.LANGUAGE_ENV] = env
+    assert again == english
+    if messages.catalog("fr").get("Dates of the last F9. The data date has a time (e.g. 18:00): pass from_date "
+                                  "for whole days."):
+        assert french != english

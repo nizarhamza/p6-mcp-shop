@@ -6,7 +6,8 @@ reference/example.md and the tests compare every slot and table cell with an ind
 (tests/oracles). Needs a checkout of the app on PYTHONPATH with its test fixtures (tests/fixtures/make_demo.py
 builds the demo database; P6MCP_SRC names the checkout when p6mcp is installed elsewhere) and its
 dependencies installed. The server is pointed at a throwaway config and database: never at the user's
-settings. Write tools only run as dry runs (the database file stays byte-identical).
+settings. Write tools only run as dry runs (the database file stays byte-identical). Tool messages are forced
+to English (P6MCP_TOOL_LANGUAGE=en and language "en" in that config), whatever the Windows display language.
 
     python tools/golden.py render <name>    # print the rendering of src/<name> on the demo project
     python tools/golden.py render <name> --example 2    # the second golden run (meta.json more_examples)
@@ -745,6 +746,32 @@ def fields_md(skill: dict) -> str:
 # ----------------------------------------------------------------- the demo database and the server
 
 _DEMO: dict = {}
+# Since 3.7.0 the app writes the notes, caveats, warnings and explanations of its tools in the language of its
+# Language setting (auto = the Windows display language): the harness renders the English text on any Windows.
+LANGUAGE, LANGUAGE_ENV = "en", "P6MCP_TOOL_LANGUAGE"
+
+
+def force_english(s) -> None:
+    """Tool messages in English: P6MCP_TOOL_LANGUAGE=en (it overrides the setting) and language "en" in the
+    throwaway config of the demo server; RuntimeError when the app still answers in another language. An app
+    before 3.7.0 has no Language setting for its tools: nothing to do."""
+    os.environ[LANGUAGE_ENV] = LANGUAGE
+    try:
+        from p6mcp import config, messages
+    except ImportError:
+        return
+    path = os.environ.get("P6MCP_CONFIG")
+    if not path:  # make_demo.server() always sets it: never touch the user's settings
+        raise RuntimeError("P6MCP_CONFIG is not set: refusing to write the user's settings")
+    data = config.read_file(path)[0] or {}
+    if data.get("language") != LANGUAGE:
+        config.save(dict(data, language=LANGUAGE), path)
+        refresh = getattr(s, "_refresh", None)
+        if refresh is not None:
+            refresh()
+    got = messages.language()
+    if got != LANGUAGE:
+        raise RuntimeError(f"the app answers in {got!r}, not {LANGUAGE!r}: the example reports must be English")
 
 
 def p6mcp_src() -> str:
@@ -766,11 +793,13 @@ def demo() -> dict:
         raise RuntimeError(f"no tests/fixtures/make_demo.py in the app checkout {p6mcp_src()}: put a checkout "
                            "of nizarhamza/p6-mcp with its tests on PYTHONPATH, or set P6MCP_SRC")
     sys.path.insert(0, fixtures)
+    os.environ[LANGUAGE_ENV] = LANGUAGE  # before the server is imported and before any call
     import make_demo
     work = tempfile.mkdtemp(prefix="p6shop_golden_")
     db = os.path.join(work, "demo.db")
     info = make_demo.build_db(db, work)
     s = make_demo.server()
+    force_english(s)
 
     def call(tool: str, **kw):
         return s.REGISTERED[tool](**kw)

@@ -21,7 +21,7 @@
 
 ## Cross-checks (each group must be equal)
 
-1. cv, hc, dg, rd and fa schedule_state.data_date (same data date).
+1. cv, hc, dg, rd, fa and cal schedule_state.data_date (same data date).
 2. hc.open_incomplete_activities = fa.scope.activities.
 3. hc.checks.negative_float.count = fa.stats.negative_tf.
 4. hc.checks.logic.dangling.open_start.count = dg.counts.start.
@@ -38,7 +38,9 @@ concerns.
 - The DCMA table has one row per key of hc.checks, in the order returned (logic_density included), with
   "none" for a missing threshold and "not evaluated" for a null pass. The weighted table has one row per key of
   hc.weighted_score.checks; the points and the grade are copied, never worked out from the rows.
-- The paged tables (dangling 15, redundant 15) stop at their cap; when the call has more pages
+- The calendar check table has one row per key of cal.counts, in the order returned, 0 included: it is
+  shown even when nothing is found.
+- The paged tables (dangling 15, redundant 15, calendar findings 10) stop at their cap; when the call has more pages
   (next_offset not null) the table ends with "Showing the first <returned> of <total> ...", both numbers
   copied from that call.
 - Activities are written "Activity ID - name", the link ends of the redundant links table too; its
