@@ -1,0 +1,14 @@
+{
+  "name": "lookahead-export",
+  "title": "Look-ahead workbook",
+  "description": "Look-ahead of a P6 project as a printable Excel workbook (activities grouped by WBS with a day or week bar grid; the database is never written), then a short summary of the window, the rows written, the counts per category, the critical activities and the warnings. Use when the user asks for a look-ahead to print or share, a look-ahead in Excel or a short-term plan as a file.",
+  "args": [
+    {"name": "project", "description": "Project ID as shown in P6", "default": null},
+    {"name": "path", "description": "Full path of the .xlsx file to write", "default": null},
+    {"name": "weeks", "description": "Look-ahead length in weeks from the data date (1 to 52)", "default": "3"},
+    {"name": "grid", "description": "Bar grid: auto (days up to 6 weeks, else weeks), day or week", "default": "auto"},
+    {"name": "wbs", "description": "Text the WBS name must contain (may be empty: the whole project)", "default": ""}
+  ],
+  "min_app_version": "3.4.0",
+  "example_args": {"project": "DEMO-SS225", "path": "{work}/DEMO-SS225-lookahead.xlsx"}
+}

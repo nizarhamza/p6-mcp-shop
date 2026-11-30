@@ -101,6 +101,26 @@ Total float of the open activities from -36.0 d to 143.0 d; negative: 37; critic
 | (20, 44] | 4 | 5.3% | 5 | 6.7% |
 | > 44 | 28 | 37.3% | 11 | 14.7% |
 
+## Calendars
+
+The calendars the project uses (project, activity and resource calendars, and their base calendars) checked over data date 2026-10-26 to scheduled finish 2027-10-05. Findings: 0. Holiday gaps are project_holiday_worked (a holiday of the project calendar that another calendar works) and holiday_not_in_project (the reverse); work_week_differs is a work week other than the project calendar's; day_hours_stale is an hours per day that does not match the work week (durations and float in days use it).
+
+| Calendar check | Findings |
+|-|-|
+| calendar_missing | 0 |
+| unreadable | 0 |
+| base_missing | 0 |
+| no_working_time | 0 |
+| rsrc_dep_no_calendar | 0 |
+| project_holiday_worked | 0 |
+| holiday_not_in_project | 0 |
+| no_exceptions_in_year | 0 |
+| day_hours_stale | 0 |
+| week_hours_stale | 0 |
+| work_week_differs | 0 |
+
+No calendar finding.
+
 ## Proposed fixes
 
 Proposals only: nothing was changed. A fix is applied by the user in P6, or through a dry run that the user reads and confirms; then the project is rescheduled (F9) and audited again.

@@ -300,3 +300,9 @@ TABLES = {
     "t_cal": _rows("calendars_changed", ("i", "b", "a", "d")),
     "t_del": _rows("deleted_in_progress_or_critical", ("act", "st", "tf", "c")),
 }
+
+# the calendar section (p6_calendar_check), shared with the other audit skill
+from oracles import calendar_check as _calendar_check  # noqa: E402
+
+SLOTS.update(_calendar_check.SLOTS)
+TABLES.update(_calendar_check.TABLES)

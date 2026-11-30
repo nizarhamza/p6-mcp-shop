@@ -6,6 +6,7 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 
 1. ui = p6_update_integrity(project="{project}", other="{previous}", sample_size=10): every flag: count, up to 10 rows.
 2. cmp = p6_compare_projects(project="{project}", other="{previous}", section="activities", limit=1): both data dates again (cross-check).
+3. cal = p6_calendar_check(project="{project}", limit=10): calendars used: holiday gaps, work weeks, hours per day.
 
 ## Formats
 
@@ -61,6 +62,8 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 | must_after | ui.must_finish.after |  | datetime | none | must finish now |
 | must_wd | ui.must_finish.delta_wd | wd proj | n1 | n/a | must finish moved by |
 | caveat | ui.caveat |  | text | n/a | what a flag is and is not |
+| cal_span | cal.span.basis |  | text | n/a | years the calendar check covers |
+| cal_found | cal.total | count | int | n/a | calendar findings |
 
 ## Table summary
 
@@ -190,7 +193,35 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 | Float before (d) | total_float_before_d | d | n1 | n/a |  |
 | Critical before | critical_before |  | flag | n/a |  |
 
+## Table cal_kinds
+
+Findings per kind, every kind.
+
+Rows: cal.counts, in the order returned, at most 11 (a dict gives one row per item: its key is _key, a plain value _value).
+When the list holds more than 11 items, add the line: Only the first 11 kinds are shown.
+No rows: write 'No calendar check.' instead of the table (nothing when the call failed).
+
+| Column | Field (row path) | Unit | Format | None | In totals row |
+|-|-|-|-|-|-|
+| Calendar check | _key |  | text | n/a |  |
+| Findings | _value | count | int | n/a |  |
+
+## Table cal_rows
+
+By severity, kind, calendar, date.
+
+Rows: cal.rows, in the order returned, at most 10.
+When cal.next_offset is not null, add the line: Showing the first <returned> of <total> calendar findings. (returned and total of cal).
+No rows: write 'No calendar finding.' instead of the table (nothing when the call failed).
+
+| Column | Field (row path) | Unit | Format | None | In totals row |
+|-|-|-|-|-|-|
+| Finding | kind |  | text | n/a |  |
+| Calendar | calendar |  | text | n/a |  |
+| Date | date |  | date | n/a |  |
+| Detail | detail |  | text | n/a |  |
+
 ## Cross-checks (equal values)
 
-- same data date of the update: ui.data_date.after = ui.schedule_state.data_date = cmp.projects.last_recalc_date.project
+- same data date of the update: ui.data_date.after = ui.schedule_state.data_date = cmp.projects.last_recalc_date.project = cal.schedule_state.data_date
 - same data date of the previous update: ui.data_date.before = cmp.projects.last_recalc_date.other

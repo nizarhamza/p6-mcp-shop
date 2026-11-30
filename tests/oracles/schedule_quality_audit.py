@@ -981,3 +981,9 @@ SLOTS = {
 }
 TABLES = {"dcma": dcma, "trend": trend, "dangling": dangling, "redundant": redundant, "float": float_table,
           "weighted": lambda o: _weighted(o)["rows"]}
+
+# the calendar section (p6_calendar_check), shared with the other audit skill
+from oracles import calendar_check as _calendar_check  # noqa: E402
+
+SLOTS.update(_calendar_check.SLOTS)
+TABLES.update(_calendar_check.TABLES)
