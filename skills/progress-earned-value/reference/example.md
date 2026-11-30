@@ -19,9 +19,9 @@ Data date 2026-10-26, last schedule run (F9) 2026-10-26 17:30. Baseline DEMO-SS2
 
 ## Earned value at the data date (cost, USD)
 
-- BAC (budget at completion) 4,024,060; PV (baseline planned cost) 2,038,113; EV (earned) 1,764,733; AC (actual cost) 2,115,835.
-- CPI (EV / AC) 0.83; SPI in cost (EV / PV) 0.87.
-- EAC (estimate at completion) 4,412,091, computed as AC + remaining cost (ETC = remaining cost for activity); VAC (BAC - EAC) -388,031.
+- BAC (budget at completion) 4,095,060; PV (baseline planned cost) 2,095,113; EV (earned) 1,798,273; AC (actual cost) 2,151,835.
+- CPI (EV / AC) 0.84; SPI in cost (EV / PV) 0.86.
+- EAC (estimate at completion) 4,485,491, computed as AC + remaining cost (ETC = remaining cost for activity); VAC (BAC - EAC) -390,431.
 
 ## S-curve by month
 

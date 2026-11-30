@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T11:41:58Z",
+  "generated_at": "2026-11-30T14:11:50Z",
   "skills": [
     {
       "schema": 1,
@@ -48,6 +48,25 @@
     {
       "schema": 1,
       "kind": "p6mcp-skill",
+      "name": "calendar-review",
+      "title": "Calendar review",
+      "description": "Calendars of a P6 project and their problems: the project, activity and resource calendars it uses, holiday gaps per year, holidays one calendar works and the project calendar does not, work weeks that differ from the project calendar and stale hours per day, with proposals to make in P6 (read only, no calendar is changed). Use when the user asks to check or review the calendars of a project, its holidays or its hours per day.",
+      "tools": [
+        "p6_calendar_check",
+        "p6_list_calendars",
+        "p6_list_projects"
+      ],
+      "writes": false,
+      "min_app_version": "3.4.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-11-30T14:11:50Z",
+      "sha256": "d48da96cb78938360b5649e5a236df899a6db2329ad8ffd0e16a8325cf731ab7"
+    },
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
       "name": "delay-whatif",
       "title": "Delay what-if",
       "description": "What-if impact of delaying one activity of a P6 project, computed in memory: the activity today, what drives it, where its float comes from, then the project finish, milestones, critical counts and the activities that move (the database is never written). Use when the user asks what happens if an activity is late or delayed.",
@@ -67,6 +86,25 @@
       "published_at": "2026-11-30T08:52:58Z",
       "core": true,
       "sha256": "8c7e7c7b2bf7d161b70a83962b2ed158d33bc289a11456109411b113a6b7e44a"
+    },
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
+      "name": "edit-audit-trail",
+      "title": "Edit audit trail",
+      "description": "What MCP for Primavera P6 changed in a P6 project and when, from its edit log: one page of the confirmed writes, newest first (tool, change, commit, backup in force, undone by a restore), whether the project is stale (changed after its last F9) and by what, and the backup copies a change can be undone with (read only). Use when the user asks what the AI changed, for the edit history or audit trail of a project, or which backups exist.",
+      "tools": [
+        "p6_edit_log",
+        "p6_list_backups",
+        "p6_list_projects"
+      ],
+      "writes": false,
+      "min_app_version": "1.9.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-11-30T14:11:50Z",
+      "sha256": "908f38bc79d9fd0a7df7ef8d997024d716b701da9e669fa58fb00a473905eef1"
     },
     {
       "schema": 1,
@@ -222,10 +260,10 @@
       "min_app_version": "3.5.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-11-27T15:56:06Z",
+      "version": 3,
+      "published_at": "2026-11-30T14:11:50Z",
       "core": true,
-      "sha256": "72317f5ff7b99bb1272ce3e1a6dcfbee999f2759daa0f5a464b12fa24bbaebb5"
+      "sha256": "feddffba8160f7206e181d0613cff030bc8aeaaab51f9cf67a9e188cbc919649"
     },
     {
       "schema": 1,
@@ -242,10 +280,10 @@
       "min_app_version": "3.5.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-27T15:56:06Z",
+      "version": 2,
+      "published_at": "2026-11-30T14:11:50Z",
       "core": true,
-      "sha256": "9e45ed8b017a77565ab4984374adb6df01af8e56f2a89bf84e56278667113bb3"
+      "sha256": "e9098378695836f5038416d8718cd195e5ff934c3d53c3e88b0b599b882ce34c"
     },
     {
       "schema": 1,
@@ -288,10 +326,10 @@
       "min_app_version": "3.4.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 5,
-      "published_at": "2026-11-30T11:41:58Z",
+      "version": 6,
+      "published_at": "2026-11-30T14:11:50Z",
       "core": true,
-      "sha256": "8af105f27062938f23d6855eb33422917a5c15f6f462c1975f3243c16c79c4d8"
+      "sha256": "0f3c37fa3b0da9ac6dc6655da7c7f0018976112f826234dd669ecd878f31bf2a"
     },
     {
       "schema": 1,
@@ -390,10 +428,10 @@
       "min_app_version": "3.4.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-11-30T11:41:58Z",
+      "version": 3,
+      "published_at": "2026-11-30T14:11:50Z",
       "core": true,
-      "sha256": "09e113677bdfaf610b0878a954abe08535b65e78a7b07cd1afd903add78f6247"
+      "sha256": "23ae78b2e4e72cda6ac68eb640168b5c258f6b525ea74c3a6e51b3673eb00303"
     },
     {
       "schema": 1,
@@ -413,10 +451,10 @@
       "min_app_version": "3.5.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-11-27T15:56:06Z",
+      "version": 5,
+      "published_at": "2026-11-30T14:11:50Z",
       "core": true,
-      "sha256": "7bec471d7740efd892ba4f12e54620461c6de043efc9db053c4947cc85791f2f"
+      "sha256": "eb06af4d7b35801a160b28f7b682ecd9b3e2a0352d31275bd65797d48547336f"
     }
   ]
 }

@@ -6,10 +6,12 @@ actual from the actual start to the actual finish or the data date, remaining fr
 resource's rows run from its first to its last loaded period; its peak is the first period of highest load.
 Available = working hours of the resource's calendar x its max units per hour (RSRCRATE by effective date, the
 first rate also before its date, else RSRC.max_qty_per_hr), labor and nonlabor only, and only with a resource
-calendar; over = load above available, both rounded to 2 decimals. The demo resources have no max units and no
-calendar: what the demo proves is the quantities, the totals, the peaks, the absence of a limit (no_limit, over
-and available n/a) and no over-allocated period. Resource curves and stored period actuals (TRSRCFIN) are not
-modeled (Unchecked when the database has them)."""
+calendar; over = load above available, both rounded to 2 decimals. Since the 3.8.0 demo fixture, DM-CRANE and
+DM-PM have max units (RSRCRATE) and a resource calendar: the crane is over its limit in June 2027 (one month,
+three weeks), the project managers never are, and the other resources have no limit. The golden runs prove the
+quantities, the totals, the peaks, the over-allocated branch (the published example), a resource with a limit
+and no over-allocated period (DM-PM alone) and the weekly periods (DM-CRANE per week). Resource curves and
+stored period actuals (TRSRCFIN) are not modeled (Unchecked when the database has them)."""
 
 from __future__ import annotations
 

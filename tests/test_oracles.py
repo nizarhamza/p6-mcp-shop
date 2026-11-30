@@ -35,3 +35,15 @@ def test_oracles_catch_a_wrong_field(demo, rendered):
     finally:
         o.close()
     assert any(same(g["planned"], w["planned"], "n1") for g, w in zip(got, want, strict=True))
+
+
+def test_resource_loading_covers_the_over_allocated_branch(rendered):
+    """The published resource-loading-review example is the over-allocated branch (the 3.8.0 demo gives DM-CRANE
+    and DM-PM max units and a calendar; the crane is over its limit in June 2027): its slots and the rows of its
+    over table are compared with the oracle like every other run, so they must not be empty."""
+    _skill, text, results, raw, _args = rendered["resource-loading-review"]
+    assert raw["over_periods"] >= 1 and raw["res_over"] >= 1
+    assert any(r.get("over") for r in results["rl"]["rows"])
+    assert "No period is over-allocated on this page." not in text
+    limited = [r for r in results["rl"]["resources"] if r.get("max_units_per_hour") is not None]
+    assert limited and raw["no_limit"], "both branches: resources with a limit and without one"

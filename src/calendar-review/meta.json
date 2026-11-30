@@ -1,0 +1,10 @@
+{
+  "name": "calendar-review",
+  "title": "Calendar review",
+  "description": "Calendars of a P6 project and their problems: the project, activity and resource calendars it uses, holiday gaps per year, holidays one calendar works and the project calendar does not, work weeks that differ from the project calendar and stale hours per day, with proposals to make in P6 (read only, no calendar is changed). Use when the user asks to check or review the calendars of a project, its holidays or its hours per day.",
+  "args": [
+    {"name": "project", "description": "Project ID as shown in P6", "default": null}
+  ],
+  "min_app_version": "3.4.0",
+  "example_args": {"project": "DEMO-SS225"}
+}
