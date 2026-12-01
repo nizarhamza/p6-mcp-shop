@@ -10,9 +10,9 @@ permissions:
 
 env:
   # MCP for Primavera P6 release whose rules, tools and demo fixture (tests/fixtures/make_demo.py) check the
-  # catalog (publish.yml is pinned to the same release). The 4.0 catalog (v4/) is built and checked with 4.0: until
-  # the v4.0.0 tag exists this branch is checked against the product's 4.0 release branch.
-  P6MCP_REF: release-4.0.0
+  # catalog (publish.yml is pinned to the same release). With 4.0 the catalog is v4/ (shop.INDEX, shop.SKILLS); the
+  # root index.json and skills/ stay the frozen 3.x catalog.
+  P6MCP_REF: v4.0.0
   # Tool messages in English whatever the system language (the golden harness also forces it).
   P6MCP_TOOL_LANGUAGE: en
 
