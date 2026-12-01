@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-30T16:38:32Z",
+  "generated_at": "2026-12-01T08:25:33Z",
   "skills": [
     {
       "schema": 1,
@@ -20,9 +20,9 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
-      "sha256": "4ce1edb8d6c680c5e790272a9827df6554b2ca478c0e956b9e5a990b882408d5"
+      "version": 2,
+      "published_at": "2026-12-01T08:25:33Z",
+      "sha256": "e2050324343cb64d5bdd321a401967a05795dce79920560108d41db58a8048ee"
     },
     {
       "schema": 1,
@@ -40,10 +40,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 3,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "97101188282b3fdaedc1f4da918e9712fdbef0416cf33b23ca8f42550196b104"
+      "sha256": "c768c42187d21bdc71d05188c6d62989a0a749d24198883ef4bd4a60a358699d"
     },
     {
       "schema": 1,
@@ -60,9 +60,9 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
-      "sha256": "248a824df3133af49b8f56d0ad52dc2199a79e09e3b181d94235e4b6866689bb"
+      "version": 2,
+      "published_at": "2026-12-01T08:25:33Z",
+      "sha256": "ce4adf213bec37e132acca0c06e8d90fcedb68ec14b27fa721b5235a7a73172a"
     },
     {
       "schema": 1,
@@ -82,10 +82,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 4,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "83d0bf8ca305731d231c29a1b10efda2a5adc80eaa4f38c4dd3e4d488cd1de54"
+      "sha256": "092ff5f73cfa20218a18abf0840d73cab080a612264ae49a18a9e1616af1c2b1"
     },
     {
       "schema": 1,
@@ -102,9 +102,9 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
-      "sha256": "f288df039f4d90ad9380eaf4850bd12a793d949c340fbd05ea971ad4767c3461"
+      "version": 2,
+      "published_at": "2026-12-01T08:25:33Z",
+      "sha256": "5ea89517f8faf5e825cb30f9ffcb8b051296a86ada39d8104ed4f01d6e6c7c3b"
     },
     {
       "schema": 1,
@@ -121,10 +121,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 3,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "a9cf25aa5451a35618643e6666e2301a836094a2c98c5bc98638e99a295c6231"
+      "sha256": "9846e97f164f87d744e1703cf0f759435aa66d38cfe56456f3a6c6f0ac2afd11"
     },
     {
       "schema": 1,
@@ -142,10 +142,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 3,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "2952a74bedd4d4a643c48d5428e62cf585fab984dfd3905ef3126ece50e50984"
+      "sha256": "16a670db64555a885477c346a75fca6d86e19d3b6f28eb62f69208e3fdc4db9a"
     },
     {
       "schema": 1,
@@ -161,10 +161,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 3,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "8acf5ab354a258baf8c00a11c20d1d634487e96b6b6f0ed4749a2e557e146d4b"
+      "sha256": "5038fa670deec21eb5cd5b2d1cb56ab857bc75398bae49be8e54d2ebbbc98162"
     },
     {
       "schema": 1,
@@ -181,10 +181,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 3,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "14f34bf8632408e9fe1b9de2258456b69454c1cb767fae185b504be0f922316d"
+      "sha256": "e62571909e5ddfbffe5c149c2d467b534c818b8286dc10bde5155c219281b862"
     },
     {
       "schema": 1,
@@ -200,10 +200,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 6,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "e59c41e8fce77ea118c98c8796b1e0fe5509eda54f7a7b382fe66bc7d66cbdab"
+      "sha256": "afb06a54642cac7c6bb3ab0ebeca91d569254bb6d764954430e07bb5db00e048"
     },
     {
       "schema": 1,
@@ -220,9 +220,9 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
-      "sha256": "e23c4053a2ce9e3a0e68b7dd36d4546a615c5702bef4d772c000eab7413e6f1c"
+      "version": 2,
+      "published_at": "2026-12-01T08:25:33Z",
+      "sha256": "816ffe1de7431d4bf1ea86b179c70585f847584f16acc6adf0ce81ac60c172a8"
     },
     {
       "schema": 1,
@@ -239,10 +239,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-11-30T16:36:10Z",
+      "version": 3,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "0e645df25bad376e255e13d694752f4b5c829efcb178c85cbc7fa033f2e73604"
+      "sha256": "66e87139fda254c39834329b8856c6ae44ff5e8ffa44cc254a65fcd1667105c1"
     },
     {
       "schema": 1,
@@ -262,8 +262,8 @@
       "author": "nizarhamza",
       "license": "Apache-2.0",
       "version": 1,
-      "published_at": "2026-11-30T16:38:32Z",
-      "sha256": "6118f48e6eb2d313cbce725330407977d966ceb63d30856d754310a4530228cb"
+      "published_at": "2026-12-01T08:25:33Z",
+      "sha256": "f6081d7dbf40ec16199573ec7383d4a132f5286c8dd479c9385ef032d14e9773"
     },
     {
       "schema": 1,
@@ -281,10 +281,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 4,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "66c98cdd4b583499e6807dadada3dc64f6c45e1813be33862f5464b606f83d01"
+      "sha256": "7a4a60626c072b007bd0eac6cc48eeed7a1da3cf2f3baa39c617fa9efd85bb82"
     },
     {
       "schema": 1,
@@ -301,10 +301,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 3,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "2356883a286dc3bd391a7de0aadedf01c595b44326eed9ef3ae68e3c01e16266"
+      "sha256": "5ffdfe0591ab150d1248e4ee4990f9bbf5d64bb6035221b069b7c557a9bf075e"
     },
     {
       "schema": 1,
@@ -321,10 +321,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 2,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "fb00f067aa0ac043b814c2ca81d4b98b35bd30b065af720aefe31b461fd326ae"
+      "sha256": "b828fb0d56b919fe80683ac6ef6320af481db596ba860dbdd6c0e65ac4e60901"
     },
     {
       "schema": 1,
@@ -343,8 +343,8 @@
       "author": "nizarhamza",
       "license": "Apache-2.0",
       "version": 1,
-      "published_at": "2026-11-30T16:36:10Z",
-      "sha256": "82c9cda6ad0d8a7f64dc17b0e3aa7da2c633d486a8a2d4ea6beb121671bdda3a"
+      "published_at": "2026-12-01T08:25:33Z",
+      "sha256": "66244843085433408ff790bccc12f8f6e08e3ffafd9f2b4bd700bb78f389e11c"
     },
     {
       "schema": 1,
@@ -366,10 +366,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-11-30T16:36:10Z",
+      "version": 7,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "7aa492ff56a5edc2d68300c6cfd09b8107bd61c13dbb206619b8dbcc5a44a71b"
+      "sha256": "6567b33aed3af102a37c9acd0325edcb8fc7d9396c1fe2e77ca7667fc7dc80fb"
     },
     {
       "schema": 1,
@@ -386,10 +386,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 4,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "4c4bcfed1a2d5213e233f135a0544971cac2079ecc30ae3a857de3ee35de7d24"
+      "sha256": "8a29d15c389db0ecc8c5fac9353d7fa0b8ed8f644bad3cdae288f3f69303b654"
     },
     {
       "schema": 1,
@@ -406,10 +406,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 3,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "a5ed1412942c013b2df5a7b8be4f1fac1fd84d488a6a1fb22751e4f574b47080"
+      "sha256": "c5f5effb8f574c51767bd1498c86761d21ff5969e7e4d38254d671f70e3537a2"
     },
     {
       "schema": 1,
@@ -427,10 +427,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 2,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "a66cf3315f15fd264503bf8ed43ed61842f18a5d1e1480c4e5633fc0e1b391f3"
+      "sha256": "45e3008f5fa48281e1c95def48160887aa76228eb6df03a6bf5a7899489694b8"
     },
     {
       "schema": 1,
@@ -447,10 +447,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 4,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "fd4336f6b2976bf5e3fa784dca0ab9be8c5acb8734a5afe757f31132fb982327"
+      "sha256": "7c4e405ea15c16fe75cc144d22b64f552f89ea6d89ff22a11f9c893e05b7e962"
     },
     {
       "schema": 1,
@@ -468,10 +468,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 4,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "fac3a75c76530675f5e7d6cdd39a342946a3960637b28e19caf0780e3f50879d"
+      "sha256": "0283f4d4b7e0477a515b48ec2fb14a02349e15c1b72feda1ac28d1fd61506261"
     },
     {
       "schema": 1,
@@ -491,10 +491,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-11-30T16:25:06Z",
+      "version": 6,
+      "published_at": "2026-12-01T08:25:33Z",
       "core": true,
-      "sha256": "dd44914c4623577097fa7fdc111c288cfd685fe52de3c2f301f1cb1a4a5fb218"
+      "sha256": "f79ee7a909a22327f1712a695df364106df04cee7c386e7e19a6cb00d1851acd"
     }
   ]
 }

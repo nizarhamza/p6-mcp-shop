@@ -153,3 +153,18 @@ def test_every_catalog_skill_meets_the_since_versions_of_the_pinned_app():
     for name in golden.names():
         built = read_json(catalog.ROOT, *catalog.SKILLS.split("/"), name, "p6mcp.json")
         assert catalog.since_problems(built, table) == [], name
+
+
+def test_a_skill_new_to_the_4_0_catalog_numbers_above_its_3_x_version(tmp_path):
+    if catalog.SKILLS == "skills":
+        pytest.skip("the pinned app reads the root catalog (before 4.0)")
+    old = tmp_path / "skills" / "lookahead-brief"
+    old.mkdir(parents=True)
+    (old / shop.META).write_text(json.dumps({"name": "lookahead-brief", "version": 5}), encoding="utf-8")
+    assert catalog._first_version(str(tmp_path), "lookahead-brief") == 6  # the 4.0 copy replaces the 3.x one offline
+    assert catalog._first_version(str(tmp_path), "brand-new") == 1
+    for name in golden.names():  # the published catalog follows the rule
+        new = read_json(catalog.ROOT, *catalog.SKILLS.split("/"), name, shop.META)["version"]
+        path = os.path.join(catalog.ROOT, "skills", name, shop.META)
+        if os.path.isfile(path):
+            assert new > read_json(path)["version"], name

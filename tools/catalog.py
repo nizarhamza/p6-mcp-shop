@@ -247,6 +247,20 @@ def core_item(skill: dict, example: str) -> dict:
             "min_app_version": meta["min_app_version"]}
 
 
+def _first_version(root: str, name: str) -> int:
+    """Version of a skill new to this catalog: 1, or one more than its version in the frozen 3.x catalog (root
+    skills/) when SKILLS is another folder (v4/skills). Versions only go up across catalogs: an app keeps an
+    installed copy whose version is at least the bundled one (core_skills.install offline), so a 4.0 skill must
+    number above the 3.x one it replaces."""
+    if SKILLS == "skills":
+        return 1
+    path = os.path.join(root, "skills", name, shop.META)
+    if not os.path.isfile(path):
+        return 1
+    with open(path, encoding="utf-8") as fh:
+        return int(json.load(fh).get("version") or 0) + 1
+
+
 def build(root: str = ROOT, now: str | None = None) -> dict:
     """skills/<name>/ of every core skill source src/<name>/ (example report rendered by the golden harness),
     a new version only when the content changed; built-in entries of older catalogs removed; index.json
@@ -293,7 +307,8 @@ def build(root: str = ROOT, now: str | None = None) -> dict:
         if same:
             meta.update(version=old.get("version"), published_at=old.get("published_at"))
         else:
-            meta.update(version=int(old.get("version") or 0) + 1 if old is not None else 1, published_at=now)
+            meta.update(version=int(old.get("version") or 0) + 1 if old is not None else _first_version(root, name),
+                        published_at=now)
         write_skill(root, meta)
         (unchanged if same else written).append(name)
     base = _skills_dir(root)
