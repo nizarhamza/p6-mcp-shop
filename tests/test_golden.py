@@ -143,3 +143,9 @@ def test_steps_text():
         '1. a = p6_x(project="{project}", weeks={weeks}, limit=5, include_completed=false): w.'
     assert golden.call_args(spec["steps"][0], {"project": "P", "weeks": "3"}, {"weeks"}) == \
         {"project": "P", "weeks": 3, "limit": 5, "include_completed": False}
+
+
+@pytest.mark.parametrize("name", golden.names())
+def test_every_slot_and_table_is_read_from_a_real_result(name, steps_run):
+    """Strict mode: a step that fails or is skipped in every golden run leaves its slots and tables unchecked."""
+    assert golden.unchecked(golden.load(name)["spec"], steps_run[name]) == []

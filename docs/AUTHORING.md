@@ -7,6 +7,17 @@ pinned app reads: `shop.SKILLS`, `shop.INDEX`; 4.0 reads `v4/`, and the root `sk
 frozen 3.x catalog). Since 4.0 every source needs MCP for Primavera P6 4.0.0 (`min_app_version`): the calls use
 the 4.0 names (`activity`, `limit`, status and activity type names) and the brief rows.
 
+Since versions (plan 7.3): the app publishes `p6mcp/data/since.json`, the first release of each tool and argument.
+`catalog.py build` and `check` refuse a skill whose calls (the tools it names, and the argument names of its
+spec.json calls) need a newer app than its `min_app_version`. Result fields are not versioned: a skill that reads a
+field added in a release says so with its `min_app_version` by hand.
+
+Strict mode (plan 7.3): every slot and table must be read from a real result in at least one golden run (the
+published example or a `more_examples` run). A step that fails or is skipped in every run, or a part that holds only
+an error (such as `compare` without an earlier audit), leaves it unchecked and fails the tests: add a
+`more_examples` run, with its own `golden_setup` when the demo needs one (`previous_audit`, `open_finish`,
+`seed_edit_log`). The nightly workflow runs the whole check against the app's main branch (informational).
+
 Brief rows (4.0): the tools leave null values out of their rows. The harness runs each call that has `detail`
 twice, as the skill asks and with `detail="full"`: a slot or column path that the brief result lacks but the full
 one has is null; a path neither has is a mistake and fails the build. A field under a part that holds only `error`

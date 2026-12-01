@@ -31,6 +31,12 @@ def rendered(demo):
 
 
 @pytest.fixture(scope="session")
+def steps_run(demo):
+    """{skill name: its slots and tables read from a real result in at least one of its golden runs}."""
+    return {name: run[6] for name, run in _runs(demo).items()}
+
+
+@pytest.fixture(scope="session")
 def oracle_problems(demo):
     """{skill name: differences with its oracles}, compared right after that skill's golden run: an oracle may
     read what the run left (the workbook written, the health snapshot saved), which the next run removes. The
@@ -49,9 +55,11 @@ def _runs(demo) -> dict:
             text, results, raw = golden.golden(skill)
             args = golden.example_args(skill)
             bad = compare(name, skill, results, raw, args, demo)
+            ok = golden.steps_run(skill["spec"], results)
             for k in range(1, golden.n_examples(skill)):
                 _t, res_k, raw_k = golden.golden(skill, k)
                 bad += [f"example {k + 1}: {e}" for e in compare(name, skill, res_k, raw_k,
                                                                   golden.example_args(skill, k), demo)]
-            _RUNS[name] = (skill, text, results, raw, args, bad)
+                ok |= golden.steps_run(skill["spec"], res_k)
+            _RUNS[name] = (skill, text, results, raw, args, bad, ok)
     return _RUNS

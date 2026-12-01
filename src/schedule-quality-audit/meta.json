@@ -7,5 +7,6 @@
   ],
   "min_app_version": "4.0.0",
   "example_args": {"project": "DEMO-SS225"},
-  "more_examples": [{"about": "the previous update: one activity on a calendar with another work week", "args": {"project": "DEMO-SS225_PREV"}}]
+  "more_examples": [{"about": "the previous update: one activity on a calendar with another work week", "args": {"project": "DEMO-SS225_PREV"}},
+                    {"about": "a second audit: the trend against the previous one", "args": {}, "golden_setup": "previous_audit"}]
 }

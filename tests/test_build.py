@@ -128,3 +128,28 @@ def test_a_core_name_held_by_another_author(root):
     os.rename(os.path.join(root, "hold"), os.path.join(root, "src", PILOT))
     with pytest.raises(ValueError, match="shared skill of @planner1"):
         catalog.build(root)
+
+
+def test_since_versions_refuse_a_skill_that_needs_a_newer_app():
+    table = {"next": "4.0.0", "tools": {"p6_driving_path": {"since": "1.0.0", "args": {"project": "1.0.0",
+                                                                                       "activity": "3.8.0"}},
+                                        "p6_float_analysis": {"since": "1.0.0", "args": {"project": "1.0.0"}}}}
+    spec = json.dumps({"steps": [{"id": "d", "tool": "p6_driving_path", "args": {"project": "{p}", "activity": "{a}"}}]})
+    item = {"template": "Run the calls.", "files": [{"path": "reference/spec.json", "text": spec}],
+            "min_app_version": "3.6.0"}
+    assert catalog.needed_version(item, table) == ("3.8.0", ["p6_driving_path(activity=)"])
+    assert catalog.since_problems(item, table) == [
+        "min_app_version 3.6.0 is too low: p6_driving_path(activity=) needs MCP for Primavera P6 3.8.0"]
+    assert catalog.since_problems(dict(item, min_app_version="3.8.0"), table) == []
+    assert catalog.since_problems(item, None) == []  # an app before since.json: nothing to check
+    shared = {"template": "Use p6_float_analysis.", "min_app_version": "1.0.0"}  # a shared skill: its tools only
+    assert catalog.since_problems(shared, table) == []
+
+
+def test_every_catalog_skill_meets_the_since_versions_of_the_pinned_app():
+    table = catalog.since_table()
+    if table is None:
+        pytest.skip("the pinned app has no since.json (before 4.0)")
+    for name in golden.names():
+        built = read_json(catalog.ROOT, *catalog.SKILLS.split("/"), name, "p6mcp.json")
+        assert catalog.since_problems(built, table) == [], name

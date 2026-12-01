@@ -155,6 +155,61 @@ def core_names(root: str = ROOT) -> list[str]:
     return data
 
 
+def since_table() -> dict | None:
+    """The pinned app's p6mcp/data/since.json (the first release of each tool and argument), None before it existed."""
+    import p6mcp
+    path = os.path.join(os.path.dirname(p6mcp.__file__), "data", "since.json")
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _ver(v) -> tuple:
+    m = re.match(r"v?(\d+)\.(\d+)\.(\d+)", str(v or ""))
+    return tuple(int(x) for x in m.groups()) if m else (0, 0, 0)
+
+
+def needed_version(item: dict, table: dict) -> tuple[str, list[str]]:
+    """(lowest app version the skill's calls need, what needs it): every tool it names, and for a core skill the
+    argument names of its spec.json calls, against the app's since table."""
+    need, why = "0.0.0", []
+    tools = table.get("tools", {})
+
+    def take(v: str, what: str) -> None:
+        nonlocal need, why
+        if _ver(v) > _ver(need):
+            need, why = v, [what]
+        elif _ver(v) == _ver(need):
+            why.append(what)
+    for t in skills.item_tools(item):
+        if t in tools:
+            take(tools[t]["since"], t)
+    spec = next((f["text"] for f in item.get("files") or [] if f.get("path") == "reference/spec.json"), None)
+    try:
+        steps = json.loads(spec)["steps"] if spec else []
+    except (ValueError, KeyError, TypeError):
+        steps = []
+    for st in steps if isinstance(steps, list) else []:
+        t = st.get("tool") if isinstance(st, dict) else None
+        for a in (st.get("args") or {}) if t in tools else ():
+            v = tools[t]["args"].get(a)
+            if v:
+                take(v, f"{t}({a}=)")
+    return need, why
+
+
+def since_problems(item: dict, table: dict | None) -> list[str]:
+    """A skill whose calls need a newer app than its min_app_version (plan 7.3): that app would refuse them."""
+    if not table:
+        return []
+    need, why = needed_version(item, table)
+    if _ver(need) > _ver(item.get("min_app_version")):
+        return [f"min_app_version {item.get('min_app_version')} is too low: {', '.join(why[:5])} needs MCP for "
+                f"Primavera P6 {need}"]
+    return []
+
+
 def text_problems(where: str, text: str) -> list[str]:
     """Skill texts are ASCII without double hyphens (the app's rule for its skills)."""
     errs = []
@@ -214,6 +269,7 @@ def build(root: str = ROOT, now: str | None = None) -> dict:
             continue
         item = core_item(skill, example)
         errs += [f"src/{name}: {e}" for e in skills.check_skill(item, strict=True)]
+        errs += [f"src/{name}: {e}" for e in since_problems(item, since_table())]
         texts = [("template.md", item["template"]), ("description", item["description"])]
         texts += [(f["path"], f["text"]) for f in item["files"]]
         errs += [e for p, t in texts for e in text_problems(f"src/{name} {p}", t)]
@@ -302,6 +358,7 @@ def check(root: str = ROOT) -> list[str]:
                         "tools/catalog.py build")
         else:
             errs += [f"{SKILLS}/{name}: {e}" for e in shop.check_shared(meta)]
+            errs += [f"{SKILLS}/{name}: {e}" for e in since_problems(meta, since_table())]
         if meta.get("name") != name:
             errs.append(f"{SKILLS}/{name}: holds the skill {meta.get('name')!r}")
     try:

@@ -28,7 +28,8 @@ spec.json (the format is documented in docs/AUTHORING.md):
             unit, none, in_totals}]}}: rows names a list (or a dict: one row per item, its key in _key, a
             plain value in _value); a column path "" is the row itself (lists of texts)
     checks  [{equal: ["step.path", ...], text}]
-meta.json more_examples [{about, args}]: more golden runs (args over example_args), checked by the oracles and
+meta.json more_examples [{about, args, golden_setup}]: more golden runs (args over example_args; golden_setup
+over the skill's), checked by the oracles and
 not published (example.md is the first run). meta.json golden_setup (a name of SETUPS, such as seed_edit_log):
 what the demo needs before each golden run of that skill; the next skill's run starts from the build again.
 report.md: {slot} and {arg} placeholders, a line [table: name], blocks [if: slot] ... [end if] and
@@ -228,6 +229,10 @@ def problems(skill: dict, tool_params: dict | None = None) -> list[str]:
         errs.append("no steps")
     if meta.get("golden_setup") is not None and meta["golden_setup"] not in SETUPS:
         errs.append(f"meta.json golden_setup {meta['golden_setup']!r} is not one of {', '.join(SETUPS)}")
+    for i, ex in enumerate(meta.get("more_examples") or [], 1):
+        if isinstance(ex, dict) and ex.get("golden_setup") is not None and ex["golden_setup"] not in SETUPS:
+            errs.append(f"meta.json more_examples {i}: golden_setup {ex['golden_setup']!r} is not one of "
+                        f"{', '.join(SETUPS)}")
 
     def secret(where: str, step: str, path) -> list[str]:
         st = steps.get(step)
@@ -536,6 +541,32 @@ def _slot(res: dict, path):
             get(res[FULL], path)  # Missing there too: no such field (a mistake), else a null the brief result left out
             return None
         raise
+
+
+def steps_run(spec: dict, results: dict) -> set:
+    """The slots and tables of one golden run read from a real result: their step ran without failing and their
+    path does not go through a part that holds only an error (compare when there is nothing to compare)."""
+    out = set()
+    for n, sl in spec.get("slots", {}).items():
+        res = results.get(sl["step"]) or {}
+        paths = sl["path"] if isinstance(sl["path"], list) else [sl["path"]]
+        if sl["path"] == "error" or str(sl["path"]).endswith(".error") and not res.get("_failed") or not (
+                res.get("_failed") or any(failed_part(res, p) for p in paths)):
+            out.add(("slot", n))
+    for n, tb in spec.get("tables", {}).items():
+        res = results.get(tb["step"]) or {}
+        if not (res.get("_failed") or failed_part(res, tb["rows"])):
+            out.add(("table", n))
+    return out
+
+
+def unchecked(spec: dict, read: set) -> list[str]:
+    """Strict mode (plan 7.3): the slots and tables never read from a real result in any golden run of the skill (a
+    failed or skipped step, or a part holding only an error). A renamed field there would only show as n/a: add a
+    more_examples run (or a golden_setup) where it works."""
+    out = [f"slot {n} (step {sl['step']})" for n, sl in spec.get("slots", {}).items() if ("slot", n) not in read]
+    out += [f"table {n} (step {tb['step']})" for n, tb in spec.get("tables", {}).items() if ("table", n) not in read]
+    return out
 
 
 def slot_values(spec: dict, results: dict) -> dict:
@@ -971,9 +1002,16 @@ def _setup_open_finish() -> None:
         con.close()
 
 
+def _setup_previous_audit() -> None:
+    """An earlier health check of DEMO-SS225 saved as a snapshot (a full p6_health_check run): the audit then
+    compares with it (p6_health_check compare_with="previous"). reset_outputs removes it before the next run."""
+    demo()["call"]("p6_health_check", project="DEMO-SS225")
+
+
 # meta.json "golden_setup": what the demo needs before that skill's golden runs (only for that skill: the next
 # run's reset_outputs puts the demo back as build_db left it)
-SETUPS = {"seed_edit_log": _setup_seed_edit_log, "open_finish": _setup_open_finish}
+SETUPS = {"seed_edit_log": _setup_seed_edit_log, "open_finish": _setup_open_finish,
+          "previous_audit": _setup_previous_audit}
 
 
 def reset_outputs() -> None:
@@ -1025,7 +1063,8 @@ def golden(skill: dict, k: int = 0) -> tuple[str, dict, dict]:
     if errs:
         raise ValueError(f"src/{skill['name']}: " + "; ".join(errs))
     reset_outputs()
-    setup = skill["meta"].get("golden_setup")
+    more = skill["meta"].get("more_examples", [])[k - 1] if k else {}
+    setup = more.get("golden_setup", skill["meta"].get("golden_setup"))
     if setup:
         SETUPS[setup]()
     args = example_args(skill, k)
