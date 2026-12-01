@@ -1,0 +1,51 @@
+{
+  "spec": 1,
+  "steps": [
+    {"id": "dg", "tool": "p6_dangling", "args": {"project": "{project}", "limit": 15}, "why": "open starts and open finishes with a suggested link, and every suggestion as one item list"},
+    {"id": "rd", "tool": "p6_redundant_links", "args": {"project": "{project}", "categories": ["transitive", "duplicate", "marked_deleted"], "limit": 15}, "why": "redundant links, and the ones that can go safely"},
+    {"id": "add", "tool": "p6_add_relationships", "args": {"project": "{project}", "items": "{=dg.fix_items}"}, "optional": true, "why": "dry run of every suggested link (nothing is written)"},
+    {"id": "del", "tool": "p6_delete_relationships", "args": {"project": "{project}", "ids": "{=rd.fix_ids}"}, "optional": true, "why": "dry run of the removals (nothing is written)"}
+  ],
+  "slots": {
+    "data_date": {"step": "dg", "path": "schedule_state.data_date", "format": "date", "meaning": "data date of the project"},
+    "last_f9": {"step": "dg", "path": "schedule_state.last_schedule_date", "format": "datetime", "meaning": "last schedule run (F9)"},
+    "stale": {"step": "dg", "path": "schedule_state.stale", "format": "flag", "meaning": "changed by this server after its last F9"},
+    "open_starts": {"step": "dg", "path": "counts.start", "format": "int", "unit": "count", "meaning": "open starts (driven only by FF or SF)"},
+    "open_finishes": {"step": "dg", "path": "counts.finish", "format": "int", "unit": "count", "meaning": "open finishes (driving only SS or SF)"},
+    "with_suggestion": {"step": "dg", "path": "with_suggestion", "format": "int", "unit": "count", "meaning": "dangling ends with a suggested link"},
+    "redundant": {"step": "rd", "path": "total", "format": "int", "unit": "count", "meaning": "redundant links (transitive, duplicate, marked deleted)"},
+    "transitive": {"step": "rd", "path": "counts.transitive", "format": "int", "unit": "count", "meaning": "FS links implied by an FS chain"},
+    "duplicate": {"step": "rd", "path": "counts.duplicate", "format": "int", "unit": "count", "meaning": "same pair and type twice"},
+    "marked_deleted": {"step": "rd", "path": "counts.marked_deleted", "format": "int", "unit": "count", "meaning": "links of activities named as deleted"},
+    "add_error": {"step": "add", "path": "error", "format": "text", "meaning": "why the add dry run did not run (no suggestion)"},
+    "add_refuse": {"step": "add", "path": "would_refuse", "format": "flag", "meaning": "applying the additions would be refused"},
+    "del_error": {"step": "del", "path": "error", "format": "text", "meaning": "why the delete dry run did not run (no safe removal)"},
+    "del_refuse": {"step": "del", "path": "would_refuse", "format": "flag", "meaning": "applying the removals would be refused"},
+    "del_open_ends": {"step": "del", "path": "side_effects.count", "format": "int", "unit": "count", "meaning": "open activities the removals would leave without predecessor or successor"}
+  },
+  "tables": {
+    "dangling": {"step": "dg", "rows": "rows", "cap": 15, "noun": "dangling ends", "empty": "No dangling start or finish.", "meaning": "Open starts first, then open finishes, by Activity ID, with the link p6_dangling suggests.", "columns": [
+      {"key": "kind", "head": "Open", "path": "kind", "format": "text"},
+      {"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+      {"key": "pred", "head": "Suggested predecessor", "path": "suggestion.items.0.predecessor_code", "format": "text", "none": "none"},
+      {"key": "succ", "head": "Suggested successor", "path": "suggestion.items.0.successor_code", "format": "text", "none": "none"},
+      {"key": "type", "head": "Type", "path": "suggestion.items.0.rel_type", "format": "text", "none": ""},
+      {"key": "lag", "head": "Lag (d)", "path": "suggestion.items.0.lag_days", "format": "n1", "unit": "d", "none": ""}]},
+    "redundant": {"step": "rd", "rows": "rows", "cap": 15, "noun": "redundant links", "empty": "No redundant link.", "meaning": "By first category, then successor and predecessor ID; every category of the link.", "columns": [
+      {"key": "pred", "head": "Predecessor", "path": ["predecessor", "predecessor_name"], "format": "id_name"},
+      {"key": "succ", "head": "Successor", "path": ["successor", "successor_name"], "format": "id_name"},
+      {"key": "type", "head": "Type", "path": "type", "format": "text"},
+      {"key": "lag", "head": "Lag (d)", "path": "lag_d", "format": "n1", "unit": "d"},
+      {"key": "categories", "head": "Categories", "path": "categories", "format": "list"},
+      {"key": "drives", "head": "Drives", "path": "drives", "format": "flag"}]},
+    "add_plan": {"step": "add", "rows": "items", "cap": 30, "noun": "links to add", "empty": "No link to add.", "meaning": "One row per link the dry run would add, or the reason it cannot.", "columns": [
+      {"key": "plan", "head": "Would add", "path": "plan", "format": "text", "none": ""},
+      {"key": "error", "head": "Refused because", "path": "error", "format": "text", "none": ""}]},
+    "del_plan": {"step": "del", "rows": "items", "cap": 30, "noun": "links to remove", "empty": "No link to remove.", "meaning": "One row per link the dry run would remove, or the reason it cannot.", "columns": [
+      {"key": "plan", "head": "Would remove", "path": "plan", "format": "text", "none": ""},
+      {"key": "error", "head": "Refused because", "path": "error", "format": "text", "none": ""}]}
+  },
+  "checks": [
+    {"equal": ["dg.schedule_state.data_date", "rd.schedule_state.data_date"], "text": "same data date in both reads"}
+  ]
+}

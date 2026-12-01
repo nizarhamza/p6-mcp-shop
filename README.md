@@ -28,6 +28,11 @@ adds it.
 
 ## How publication works
 
+Two catalogs live here. MCP for Primavera P6 4.0 and later reads `v4/index.json` and `v4/skills/` (the skills
+use the 4.0 tools and arguments); versions before 4.0 read the root `index.json` and `skills/`, frozen at their
+last 3.x content (4.0 removed or renamed tools and arguments those skills use). Below, `skills/` and `index.json`
+mean the catalog of the current app: `v4/skills/` and `v4/index.json`.
+
 - `skills/<name>/p6mcp.json` is what MCP for Primavera P6 installs (the skill plus version, author, license,
   issue). `SKILL.md` and the reference files beside it are generated from it. `index.json` lists every skill
   with the SHA256 of its p6mcp.json; the app checks it before installing.

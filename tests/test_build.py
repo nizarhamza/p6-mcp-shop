@@ -27,9 +27,9 @@ def event(item, number=7, author="planner1"):
 def snapshot(root) -> dict:
     """SHA256 of every file the build writes (skills/ and index.json)."""
     out = {}
-    with open(os.path.join(root, "index.json"), "rb") as fh:
-        out["index.json"] = hashlib.sha256(fh.read()).hexdigest()
-    for base, _dirs, files in os.walk(os.path.join(root, "skills")):
+    with open(os.path.join(root, *shop.INDEX.split("/")), "rb") as fh:
+        out[shop.INDEX] = hashlib.sha256(fh.read()).hexdigest()
+    for base, _dirs, files in os.walk(os.path.join(root, *catalog.SKILLS.split("/"))):
         for f in files:
             path = os.path.join(base, f)
             with open(path, "rb") as fh:
@@ -42,7 +42,7 @@ def root(tmp_path, demo):
     root = tmp_path / "shop"
     shutil.copytree(os.path.join(golden.ROOT, "src", PILOT), root / "src" / PILOT)
     (root / "core.json").write_text(json.dumps([PILOT]), encoding="utf-8")
-    old = root / "skills" / "weekly-update-review"  # a built-in entry of an older catalog
+    old = root.joinpath(*catalog.SKILLS.split("/"), "weekly-update-review")  # a built-in entry of an older catalog
     old.mkdir(parents=True)
     (old / "p6mcp.json").write_text(json.dumps({"builtin": True, "name": "weekly-update-review", "version": 1}),
                                     encoding="utf-8")
@@ -58,21 +58,21 @@ def test_build_writes_versions_and_flags(root):
     catalog.publish(event(SHARED), root, now="2026-10-28T10:00:00Z")
     res = catalog.build(root, now="2026-10-28T12:00:00Z")
     assert res == {"written": [PILOT], "unchanged": [], "removed": ["weekly-update-review"]}
-    meta = read_json(root, "skills", PILOT, "p6mcp.json")
+    meta = read_json(root, *catalog.SKILLS.split("/"), PILOT, "p6mcp.json")
     assert (meta["version"], meta["author"], meta["published_at"], meta["min_app_version"]) == \
-        (1, catalog.MAINTAINER, "2026-10-28T12:00:00Z", "1.9.0")
+        (1, catalog.MAINTAINER, "2026-10-28T12:00:00Z", "4.0.0")
     assert [f["path"] for f in meta["files"]] == list(catalog.REF_FILES)
     assert meta["tools"] == ["p6_group_summary", "p6_list_projects", "p6_resource_summary"]  # checks.md names one
     assert meta["writes"] is False
     assert "[steps]" not in meta["template"]
     assert 'p6_resource_summary(project="{project}", limit=10)' in meta["template"]
-    with open(os.path.join(root, "skills", PILOT, "SKILL.md"), encoding="utf-8") as fh:
+    with open(os.path.join(root, *catalog.SKILLS.split("/"), PILOT, "SKILL.md"), encoding="utf-8") as fh:
         assert fh.read() == skills.skill_md(skills.from_config(meta))
-    index = {e["name"]: e for e in read_json(root, "index.json")["skills"]}
+    index = {e["name"]: e for e in read_json(root, *shop.INDEX.split("/"))["skills"]}
     assert sorted(index) == ["float-watch", PILOT]
     assert index[PILOT]["core"] is True and "core" not in index["float-watch"]
-    errs = catalog.check(root)  # only the app version, while the P6 MCP checkout is older than 1.9.0
-    assert all("needs P6 MCP 1.9.0" in e for e in errs) and (bool(errs) == (shop._version(__version__) < (1, 9, 0)))
+    errs = catalog.check(root)  # only the app version, while the MCP for Primavera P6 checkout is older than 4.0.0
+    assert all("needs MCP for Primavera P6 4.0.0" in e for e in errs) and (bool(errs) == (shop._version(__version__) < (4, 0, 0)))
 
     before = snapshot(root)
     res = catalog.build(root, now="2026-10-29T08:00:00Z")  # nothing changed: nothing rewritten
@@ -82,9 +82,9 @@ def test_build_writes_versions_and_flags(root):
     with open(os.path.join(root, "src", PILOT, "reference", "checks.md"), "a", encoding="utf-8") as fh:
         fh.write("\n- One more check.\n")
     assert catalog.build(root, now="2026-10-30T08:00:00Z")["written"] == [PILOT]
-    meta = read_json(root, "skills", PILOT, "p6mcp.json")
+    meta = read_json(root, *catalog.SKILLS.split("/"), PILOT, "p6mcp.json")
     assert (meta["version"], meta["published_at"]) == (2, "2026-10-30T08:00:00Z")
-    entry = next(e for e in read_json(root, "index.json")["skills"] if e["name"] == PILOT)
+    entry = next(e for e in read_json(root, *shop.INDEX.split("/"))["skills"] if e["name"] == PILOT)
     assert entry["version"] == 2 and entry["core"] is True
 
     with pytest.raises(catalog.Refused, match="core skill of the catalog"):
@@ -128,3 +128,43 @@ def test_a_core_name_held_by_another_author(root):
     os.rename(os.path.join(root, "hold"), os.path.join(root, "src", PILOT))
     with pytest.raises(ValueError, match="shared skill of @planner1"):
         catalog.build(root)
+
+
+def test_since_versions_refuse_a_skill_that_needs_a_newer_app():
+    table = {"next": "4.0.0", "tools": {"p6_driving_path": {"since": "1.0.0", "args": {"project": "1.0.0",
+                                                                                       "activity": "3.8.0"}},
+                                        "p6_float_analysis": {"since": "1.0.0", "args": {"project": "1.0.0"}}}}
+    spec = json.dumps({"steps": [{"id": "d", "tool": "p6_driving_path", "args": {"project": "{p}", "activity": "{a}"}}]})
+    item = {"template": "Run the calls.", "files": [{"path": "reference/spec.json", "text": spec}],
+            "min_app_version": "3.6.0"}
+    assert catalog.needed_version(item, table) == ("3.8.0", ["p6_driving_path(activity=)"])
+    assert catalog.since_problems(item, table) == [
+        "min_app_version 3.6.0 is too low: p6_driving_path(activity=) needs MCP for Primavera P6 3.8.0"]
+    assert catalog.since_problems(dict(item, min_app_version="3.8.0"), table) == []
+    assert catalog.since_problems(item, None) == []  # an app before since.json: nothing to check
+    shared = {"template": "Use p6_float_analysis.", "min_app_version": "1.0.0"}  # a shared skill: its tools only
+    assert catalog.since_problems(shared, table) == []
+
+
+def test_every_catalog_skill_meets_the_since_versions_of_the_pinned_app():
+    table = catalog.since_table()
+    if table is None:
+        pytest.skip("the pinned app has no since.json (before 4.0)")
+    for name in golden.names():
+        built = read_json(catalog.ROOT, *catalog.SKILLS.split("/"), name, "p6mcp.json")
+        assert catalog.since_problems(built, table) == [], name
+
+
+def test_a_skill_new_to_the_4_0_catalog_numbers_above_its_3_x_version(tmp_path):
+    if catalog.SKILLS == "skills":
+        pytest.skip("the pinned app reads the root catalog (before 4.0)")
+    old = tmp_path / "skills" / "lookahead-brief"
+    old.mkdir(parents=True)
+    (old / shop.META).write_text(json.dumps({"name": "lookahead-brief", "version": 5}), encoding="utf-8")
+    assert catalog._first_version(str(tmp_path), "lookahead-brief") == 6  # the 4.0 copy replaces the 3.x one offline
+    assert catalog._first_version(str(tmp_path), "brand-new") == 1
+    for name in golden.names():  # the published catalog follows the rule
+        new = read_json(catalog.ROOT, *catalog.SKILLS.split("/"), name, shop.META)["version"]
+        path = os.path.join(catalog.ROOT, "skills", name, shop.META)
+        if os.path.isfile(path):
+            assert new > read_json(path)["version"], name

@@ -1,0 +1,51 @@
+name: Nightly against the app's main branch
+
+# Plan 7.3: the catalog checked against MCP for Primavera P6 main every night, so a change of the app that breaks a
+# skill shows before the pin of check.yml moves. Informational: it never blocks a pull request.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  P6MCP_REF: main
+  P6MCP_TOOL_LANGUAGE: en
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: MCP for Primavera P6 main (package, tests/fixtures)
+        uses: actions/checkout@v7
+        with:
+          repository: nizarhamza/p6-mcp
+          ref: ${{ env.P6MCP_REF }}
+          path: p6mcp-src
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install MCP for Primavera P6 and pytest
+        run: python -m pip install ./p6mcp-src pytest
+
+      - name: Build against main (nothing is committed)
+        env:
+          PYTHONPATH: p6mcp-src
+          P6MCP_SRC: p6mcp-src
+        run: python tools/catalog.py build
+
+      - name: Catalog check, golden harness and oracles
+        env:
+          PYTHONPATH: p6mcp-src
+          P6MCP_SRC: p6mcp-src
+        run: |
+          python tools/catalog.py check
+          python -m pytest -q

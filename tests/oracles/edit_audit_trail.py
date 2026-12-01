@@ -17,6 +17,11 @@ CAP_LOG, CAP_BACKUPS = 20, 10
 STAMP = re.compile(r"_(\d{8}_\d{6})(?:_([a-z_]+?))?(?:_\d+)?\.db$", re.I)
 
 
+def _iso(ts):
+    """A server timestamp as 4.0 tool results give it: ISO with T (the edit log keeps the space form)."""
+    return ts[:10] + "T" + ts[11:] if ts and len(ts) > 10 and ts[10] == " " else ts
+
+
 def _entries(o) -> list[dict]:
     folder, db, out = os.path.join(o.work, "editlog"), os.path.basename(o.db).lower(), []
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
@@ -54,7 +59,7 @@ def _project_rows(o) -> list[dict]:
         return (e.get("operation") == "restore_backup" or e.get("proj_id") == pid
                 or str(pid) in (e.get("stale") or {}) or e.get("project") == project
                 or project in (e.get("stale_projects") or ()))
-    return [{"ts": e["ts"], "operation": e.get("operation"), "change": e.get("summary"),
+    return [{"ts": _iso(e["ts"]), "operation": e.get("operation"), "change": e.get("summary"),
              "commit": e.get("commit"), "backup": e.get("backup"), "undone": undone(e),
              "stale": e.get("stale_projects")}
             for e in reversed(es) if mine(e) and (lo is None or e["ts"] >= lo)]
@@ -79,7 +84,7 @@ def _backups(o) -> list[dict]:
         m = STAMP.search(name)
         taken = (datetime.strptime(m[1], "%Y%m%d_%H%M%S") if m else datetime.fromtimestamp(os.path.getmtime(path)))
         size = os.path.getsize(path)
-        rows.append({"name": name, "taken_at": taken.strftime("%Y-%m-%d %H:%M:%S"), "kind": (m and m[2]) or "backup",
+        rows.append({"name": name, "taken_at": taken.strftime("%Y-%m-%dT%H:%M:%S"), "kind": (m and m[2]) or "backup",
                      "size_mb": round(size / 1048576, 1), "this_db": name.lower().startswith(stem + "_")})
     rows.sort(key=lambda r: (r["taken_at"], r["name"]), reverse=True)
     return rows
@@ -94,7 +99,7 @@ SLOTS = {
     "data_date": lambda o: o.one("SELECT last_recalc_date FROM PROJECT WHERE proj_id = ?", o.pid),
     "last_f9": lambda o: o.one("SELECT last_schedule_date FROM PROJECT WHERE proj_id = ?", o.pid),
     "stale": lambda o: bool(_since_f9(o)),
-    "stale_at": lambda o: (_last(o, "ts") or "")[:19] or None,
+    "stale_at": lambda o: _iso((_last(o, "ts") or "")[:19]) or None,
     "stale_change": lambda o: _last(o, "change"),
     "stale_writes": lambda o: len({e.get("commit") for e in _since_f9(o)}) if _since_f9(o) else None,
     "stale_entries": lambda o: len(_since_f9(o)) or None,

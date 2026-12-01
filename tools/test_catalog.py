@@ -12,6 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catalog  # noqa: E402
 from p6mcp import shop  # noqa: E402
 
+SK, IX = catalog.SKILLS.split("/"), shop.INDEX.split("/")  # where the pinned app reads the catalog
+
 SKILL = {"name": "float-watch", "title": "Float watch", "description": "Activities losing float. Use when asked.",
          "args": [{"name": "project", "description": "Project ID", "default": None}],
          "template": "Run p6_float_analysis(project=\"{project}\") and read reference/limits.md.",
@@ -45,24 +47,24 @@ class CatalogTest(unittest.TestCase):
     def test_publish_new_version_and_other_author(self):
         res = catalog.publish(event(SKILL), self.root, now="2026-10-28T10:00:00Z")
         self.assertEqual((res["name"], res["version"], res["commit"]), ("float-watch", 1, "Publish float-watch v1 (#7)"))
-        meta = json.loads(self.read("skills", "float-watch", "p6mcp.json"))
+        meta = json.loads(self.read(*SK, "float-watch", "p6mcp.json"))
         self.assertEqual((meta["author"], meta["issue"], meta["license"]), ("planner1", 7, "Apache-2.0"))
-        self.assertTrue(self.read("skills", "float-watch", "SKILL.md").startswith("---\nname: p6-float-watch\n"))
-        self.assertEqual(self.read("skills", "float-watch", "reference", "limits.md"), "Near critical: under 10 days.")
-        index = json.loads(self.read("index.json"))
+        self.assertTrue(self.read(*SK, "float-watch", "SKILL.md").startswith("---\nname: p6-float-watch\n"))
+        self.assertEqual(self.read(*SK, "float-watch", "reference", "limits.md"), "Near critical: under 10 days.")
+        index = json.loads(self.read(*IX))
         self.assertEqual([e["name"] for e in index["skills"]], ["float-watch"])
         self.assertNotIn("template", index["skills"][0])
         self.assertEqual(catalog.check(self.root), [])
 
-        before = self.read("index.json")
+        before = self.read(*IX)
         res = catalog.publish(event(SKILL, number=8), self.root)  # the same content approved again
         self.assertEqual((res["version"], res["commit"], res["unchanged"]), (1, None, True))
-        self.assertEqual(self.read("index.json"), before)  # nothing rewritten: nothing to commit
+        self.assertEqual(self.read(*IX), before)  # nothing rewritten: nothing to commit
 
         v2 = dict(SKILL, files=[], description="Newer. Use when asked.")
         res = catalog.publish(event(v2, number=9), self.root)
         self.assertEqual(res["version"], 2)
-        self.assertFalse(os.path.exists(os.path.join(self.root, "skills", "float-watch", "reference")))
+        self.assertFalse(os.path.exists(os.path.join(self.root, *SK, "float-watch", "reference")))
         with self.assertRaisesRegex(catalog.Refused, "already published by @planner1"):
             catalog.publish(event(SKILL, author="someone"), self.root)
         self.assertEqual(catalog.check(self.root), [])
@@ -75,36 +77,36 @@ class CatalogTest(unittest.TestCase):
                          (dict(SKILL, name="../escape"), "name")):
             with self.assertRaisesRegex(catalog.Refused, why):
                 catalog.publish(event(bad), self.root)
-        self.assertFalse(os.path.exists(os.path.join(self.root, "skills")))
+        self.assertFalse(os.path.exists(os.path.join(self.root, *SK)))
         catalog.publish(event(SKILL), self.root)
-        with open(os.path.join(self.root, "skills", "float-watch", "p6mcp.json"), "a", encoding="utf-8") as fh:
+        with open(os.path.join(self.root, *SK, "float-watch", "p6mcp.json"), "a", encoding="utf-8") as fh:
             fh.write(" ")
-        self.assertIn("index.json is out of date: run python tools/catalog.py index", catalog.check(self.root))
+        self.assertIn(f"{shop.INDEX} is out of date: run python tools/catalog.py index", catalog.check(self.root))
         catalog.write_index(self.root)
         self.assertEqual(catalog.check(self.root), [])
 
     def test_builtin_entries_and_core_flags(self):
         catalog.publish(event(SKILL), self.root)
-        old = os.path.join(self.root, "skills", "delay-whatif")  # a built-in entry of an older catalog
+        old = os.path.join(self.root, *SK, "delay-whatif")  # a built-in entry of an older catalog
         os.makedirs(old)
         with open(os.path.join(old, "p6mcp.json"), "w", encoding="utf-8") as fh:
             json.dump({"builtin": True, "name": "delay-whatif"}, fh)
         catalog.write_index(self.root)
-        self.assertIn("skills/delay-whatif: a built-in entry (the app has none since 1.9.0): run python "
+        self.assertIn(f"{catalog.SKILLS}/delay-whatif: a built-in entry (the app has none since 1.9.0): run python "
                       "tools/catalog.py build", catalog.check(self.root))
         shutil.rmtree(old)
         catalog.write_index(self.root)
         self.assertEqual(catalog.check(self.root), [])
         with open(os.path.join(self.root, "core.json"), "w", encoding="utf-8") as fh:
             json.dump(["float-watch"], fh)  # a core name needs its source
-        self.assertIn("core.json: 'float-watch' needs src/float-watch and skills/float-watch (run python "
+        self.assertIn(f"core.json: 'float-watch' needs src/float-watch and {catalog.SKILLS}/float-watch (run python "
                       "tools/catalog.py build)", catalog.check(self.root))
-        self.assertIn("index.json is out of date: run python tools/catalog.py index", catalog.check(self.root))
-        before = self.read("index.json")
+        self.assertIn(f"{shop.INDEX} is out of date: run python tools/catalog.py index", catalog.check(self.root))
+        before = self.read(*IX)
         self.assertTrue(catalog.write_index(self.root))
-        self.assertTrue(json.loads(self.read("index.json"))["skills"][0]["core"])
+        self.assertTrue(json.loads(self.read(*IX))["skills"][0]["core"])
         self.assertFalse(catalog.write_index(self.root))  # same entries: generated_at kept, nothing rewritten
-        self.assertNotEqual(self.read("index.json"), before)
+        self.assertNotEqual(self.read(*IX), before)
 
     def test_main_writes_the_result(self):
         path = os.path.join(self.root, "event.json")

@@ -28,7 +28,8 @@ spec.json (the format is documented in docs/AUTHORING.md):
             unit, none, in_totals}]}}: rows names a list (or a dict: one row per item, its key in _key, a
             plain value in _value); a column path "" is the row itself (lists of texts)
     checks  [{equal: ["step.path", ...], text}]
-meta.json more_examples [{about, args}]: more golden runs (args over example_args), checked by the oracles and
+meta.json more_examples [{about, args, golden_setup}]: more golden runs (args over example_args; golden_setup
+over the skill's), checked by the oracles and
 not published (example.md is the first run). meta.json golden_setup (a name of SETUPS, such as seed_edit_log):
 what the demo needs before each golden run of that skill; the next skill's run starts from the build again.
 report.md: {slot} and {arg} placeholders, a line [table: name], blocks [if: slot] ... [end if] and
@@ -45,6 +46,7 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import sys
 import tempfile
 from decimal import ROUND_HALF_UP, Decimal
@@ -98,14 +100,16 @@ WRITE_RULES = """Write the report:
    the line "Showing the first <returned> of <total> <noun>." (returned and total of that call). A table
    built from another list or dict of the call (weeks, paths, roots, causes, counts...) ends with "Only the
    first <cap> <noun> are shown." when that list is longer than the cap, and never with a Showing line. An
-   empty list gives the table's empty text; a call that failed or was skipped gives no table.
+   empty list gives the table's empty text; a call that failed or was skipped gives no table, and so does a
+   list under a part of the result that holds only an error.
 3. Keep the lines between [if: slot] and [end if] only when the slot is true (true, a number other than 0,
    a text or list that is not empty, an ID - name whose ID is not null), the lines between [if not: slot]
    and [end if] only when it is not; remove the markers.
 4. Numbers: take the number as written in the result and round it, halves away from zero, to the decimals
    of its format (-104274.95 in n1 is -104,275.0); whole numbers and counts take a comma between thousands
    (1,227), also in the Showing lines. A null value is written as the slot's or column's none text, and so
-   is an ID - name whose ID is null.
+   is an ID - name whose ID is null. A field that a result or a row leaves out is null (the app leaves null
+   values out of its rows).
 5. Never add, subtract, divide, count rows or match rows of two results: a figure that is not a slot or a
    table cell is left out. Ignore the note fields of the tools unless a slot names them.
 6. Write the headings and sentences in the user's language; keep values, IDs, names and number formats
@@ -119,6 +123,9 @@ COLUMN_KEYS = {"key", "head", "path", "format", "unit", "none", "in_totals"}
 # never shown: the two-step write flow's token (a dry run only shows the plan); never passed: what applies it
 SECRET_FIELDS = {"confirmation_token", "token_expires_in_s", "confirmation_text_required", "next"}
 APPLY_ARGS = {"dry_run", "confirmation_token", "confirmation_text", "confirm"}
+
+
+FULL = "_full"  # key of a step result: the same call with detail='full' (see demo().call)
 
 
 class Missing(KeyError):
@@ -222,6 +229,10 @@ def problems(skill: dict, tool_params: dict | None = None) -> list[str]:
         errs.append("no steps")
     if meta.get("golden_setup") is not None and meta["golden_setup"] not in SETUPS:
         errs.append(f"meta.json golden_setup {meta['golden_setup']!r} is not one of {', '.join(SETUPS)}")
+    for i, ex in enumerate(meta.get("more_examples") or [], 1):
+        if isinstance(ex, dict) and ex.get("golden_setup") is not None and ex["golden_setup"] not in SETUPS:
+            errs.append(f"meta.json more_examples {i}: golden_setup {ex['golden_setup']!r} is not one of "
+                        f"{', '.join(SETUPS)}")
 
     def secret(where: str, step: str, path) -> list[str]:
         st = steps.get(step)
@@ -334,13 +345,20 @@ def _format_problems(where: str, d: dict) -> list[str]:
 
 def get(obj, path: str):
     """Value at a dotted path (keys, list indexes, -1 = the last; "" = obj itself); Missing when there is no such
-    field. A field under a null one is null (suggestion.reason when suggestion is null)."""
+    field. A field under a null one is null (suggestion.reason when suggestion is null), and so is a field under a
+    part that failed (an object holding only error: compare when p6_health_check cannot compare); a field error
+    that is not there is null (the part worked)."""
     cur = obj
-    for part in path.split(".") if path else []:
+    parts = path.split(".") if path else []
+    for i, part in enumerate(parts):
         if cur is None:
             return None
         if isinstance(cur, dict) and part in cur:
             cur = cur[part]
+        elif isinstance(cur, dict) and part == "error" and i == len(parts) - 1:
+            return None
+        elif isinstance(cur, dict) and set(cur) == {"error"}:
+            return None
         elif isinstance(cur, list) and re.fullmatch(r"-?\d+", part) and -len(cur) <= int(part) < len(cur):
             cur = cur[int(part)]  # -1 = the last item
         else:
@@ -402,8 +420,21 @@ def fmt(value, form: str, none: str = "n/a") -> str:
 
 
 def _cell(row, col: dict):
+    """The value of a column in a row; an id_name pair keeps a part a brief row leaves out as null (Missing only when
+    the row has neither part)."""
     p = col["path"]
-    return (get(row, p[0]), get(row, p[1])) if isinstance(p, list) else get(row, p)
+    if not isinstance(p, list):
+        return get(row, p)
+    vals, missing = [], None
+    for q in p:
+        try:
+            vals.append(get(row, q))
+        except Missing as e:
+            vals.append(None)
+            missing = e
+    if missing is not None and all(v is None for v in vals):
+        raise missing
+    return tuple(vals)
 
 
 def numeric_args(meta: dict) -> set:
@@ -430,7 +461,7 @@ def call_args(step: dict, args: dict, numeric: set = frozenset(), results: dict 
     numeric argument; an empty one leaves its key out; alone as a list item, one item per value separated by
     commas: ["{updates}"] gives ["A", "B"]; a list whose items were all empty arguments leaves its key out;
     a built argument gives its JSON value, its items added when it is alone as a list item), "{=step.path}"
-    alone the field of an earlier result (null or missing: _Skip), other text has its {arg} fields replaced."""
+    alone the field of an earlier result (null, missing or an empty list: _Skip), other text has its {arg} fields replaced."""
     def fill(v):
         if isinstance(v, str):
             m = ARG_ONLY.fullmatch(v)
@@ -448,8 +479,8 @@ def call_args(step: dict, args: dict, numeric: set = frozenset(), results: dict 
                     val = get((results or {})[r.group(1)], r.group(2))
                 except (KeyError, Missing):
                     val = None
-                if val is None or (results or {}).get(r.group(1), {}).get("_failed"):
-                    raise _Skip(v)
+                if val is None or val == [] or (results or {}).get(r.group(1), {}).get("_failed"):
+                    raise _Skip(v)  # null, missing or an empty list: nothing to pass, the call is skipped
                 return val
             return SLOT_RE.sub(lambda mm: str(args.get(mm.group(1)) or ""), v)
         if isinstance(v, list):
@@ -506,16 +537,58 @@ def _slot(res: dict, path):
     except Missing:
         if path == "error":
             return None
+        if res.get(FULL) is not None:
+            get(res[FULL], path)  # Missing there too: no such field (a mistake), else a null the brief result left out
+            return None
         raise
+
+
+def steps_run(spec: dict, results: dict) -> set:
+    """The slots and tables of one golden run read from a real result: their step ran without failing and their
+    path does not go through a part that holds only an error (compare when there is nothing to compare)."""
+    out = set()
+    for n, sl in spec.get("slots", {}).items():
+        res = results.get(sl["step"]) or {}
+        paths = sl["path"] if isinstance(sl["path"], list) else [sl["path"]]
+        if sl["path"] == "error" or str(sl["path"]).endswith(".error") and not res.get("_failed") or not (
+                res.get("_failed") or any(failed_part(res, p) for p in paths)):
+            out.add(("slot", n))
+    for n, tb in spec.get("tables", {}).items():
+        res = results.get(tb["step"]) or {}
+        if not (res.get("_failed") or failed_part(res, tb["rows"])):
+            out.add(("table", n))
+    return out
+
+
+def unchecked(spec: dict, read: set) -> list[str]:
+    """Strict mode (plan 7.3): the slots and tables never read from a real result in any golden run of the skill (a
+    failed or skipped step, or a part holding only an error). A renamed field there would only show as n/a: add a
+    more_examples run (or a golden_setup) where it works."""
+    out = [f"slot {n} (step {sl['step']})" for n, sl in spec.get("slots", {}).items() if ("slot", n) not in read]
+    out += [f"table {n} (step {tb['step']})" for n, tb in spec.get("tables", {}).items() if ("table", n) not in read]
+    return out
 
 
 def slot_values(spec: dict, results: dict) -> dict:
     return {name: _slot(results[sl["step"]], sl["path"]) for name, sl in spec.get("slots", {}).items()}
 
 
+def failed_part(res, path: str) -> bool:
+    """True when the list of a table sits under a part that failed (an object holding only error, such as compare
+    when p6_health_check cannot compare): the table is left out, as for a failed call."""
+    cur = res
+    for part in path.split(".") if path else []:
+        if isinstance(cur, dict) and set(cur) == {"error"}:
+            return True
+        if not isinstance(cur, dict) or part not in cur:
+            return False
+        cur = cur[part]
+    return isinstance(cur, dict) and set(cur) == {"error"}
+
+
 def _source(tb: dict, res: dict) -> tuple[list, bool]:
     """(rows of a table, more items than its cap in a list that is not paged)."""
-    if res.get("_failed"):
+    if res.get("_failed") or failed_part(res, tb["rows"]):
         return [], False
     rows = get(res, tb["rows"])
     if isinstance(rows, dict):
@@ -525,6 +598,25 @@ def _source(tb: dict, res: dict) -> tuple[list, bool]:
     if tb.get("filter"):
         rows = [r for r in rows if get(r, tb["filter"])]
     return rows[:tb["cap"]], tb["rows"] != "rows" and len(rows) > tb["cap"]
+
+
+def _in_full(tb: dict, res: dict, col: dict) -> bool:
+    """A column that no row of a brief result has, but a row of the same call with detail='full' has: null in every
+    row (the brief rows left it out), not a mistake."""
+    full = res.get(FULL)
+    if full is None:
+        return False
+    try:
+        rows = _source(tb, full)[0]
+    except Missing:
+        return False
+    for r in rows:
+        try:
+            _cell(r, col)
+            return True
+        except Missing:
+            continue
+    return False
 
 
 def table_rows(spec: dict, results: dict) -> dict:
@@ -545,7 +637,7 @@ def table_rows(spec: dict, results: dict) -> dict:
                     found = True
                 except Missing as e:
                     row[c["key"]], missing = None, e
-            if missing is not None and not found:
+            if missing is not None and not found and not _in_full(tb, res, c):
                 raise Missing(f"table {name}: {missing}")
         if rows and tb.get("totals"):
             tot = get(res, tb["totals"]["path"])
@@ -564,7 +656,7 @@ def check_results(spec: dict, results: dict) -> list[str]:
         refs = [_ref(r) for r in chk["equal"]]
         if any(results[s].get("_failed") for s, _p in refs):
             continue
-        vals = [get(results[s], p) for s, p in refs]
+        vals = [_slot(results[s], p) for s, p in refs]
         if any(v != vals[0] for v in vals[1:]):
             pairs = ", ".join(f"{r}={v!r}" for r, v in zip(chk["equal"], vals, strict=True))
             errs.append(f"check failed: {chk['text']} ({pairs})")
@@ -574,8 +666,8 @@ def check_results(spec: dict, results: dict) -> list[str]:
 # ----------------------------------------------------------------- rendering
 
 def render_table(tb: dict, rows: list[dict], res: dict, overflow: bool = False) -> list[str]:
-    if res.get("_failed"):
-        return []  # the call failed (optional) or was skipped: an [if: ...error] block says why
+    if res.get("_failed") or failed_part(res, tb["rows"]):
+        return []  # the call (or the part of it) failed, or was skipped: an [if: ...error] block says why
     if not rows:
         return [tb["empty"]]
     cols = tb["columns"]
@@ -661,8 +753,8 @@ def steps_text(spec: dict, numeric: set = frozenset(), optional: set = frozenset
         line = f"{i}. {st['id']} = {st['tool']}({', '.join(parts)}){why}"
         refs = sorted({(m.group(1), m.group(2)) for s in _strings(st["args"]) for m in REF_ONLY.finditer(s)})
         for step, path in refs:
-            line += (f". <{step}.{path}> is the field {path} of the result of {step}: when it is null or missing, "
-                     "skip this call (its fields are null)")
+            line += (f". <{step}.{path}> is the field {path} of the result of {step}: when it is null, missing or "
+                     "an empty list, skip this call (its fields are null)")
         for name in sorted({a for s in _strings(st["args"]) for a in SLOT_RE.findall(s) if a in built}):
             line += (f". <{built[name]}> is a JSON value you build from the argument {name} as this skill says "
                      "(never its text)")
@@ -804,9 +896,14 @@ def demo() -> dict:
     s = make_demo.server()
     force_english(s)
 
-    def call(tool: str, **kw):
-        return s.REGISTERED[tool](**kw)
     params = {t: set(inspect.signature(f).parameters) for t, f in s.REGISTERED.items()}
+
+    def call(tool: str, **kw):
+        res = s.REGISTERED[tool](**kw)
+        if "detail" in params.get(tool, ()) and "detail" not in kw and isinstance(res, dict):
+            res = dict(res)  # 4.0 rows are brief by default: keep the full shape to tell a null from a mistake
+            res[FULL] = s.REGISTERED[tool](**kw, detail="full")
+        return res
     keep = {os.path.basename(p) for p in (db, info[make_demo.PROJ], info[make_demo.PROJ_BL])}
     _DEMO.update(server=s, db=db, work=work, call=call, params=params, info=info, make_demo=make_demo, keep=keep,
                  log=_log_files(work), backups=sorted(_backup_names(work)), renamed={})
@@ -884,15 +981,47 @@ def _setup_seed_edit_log() -> None:
     d["make_demo"].seed_edit_log()
 
 
+OPEN_FINISH_SQL = ("SELECT t.task_id FROM TASK t JOIN TASKPRED r ON r.pred_task_id = t.task_id JOIN PROJECT p ON "
+                   "p.proj_id = t.proj_id WHERE p.proj_short_name = 'DEMO-SS225' AND t.status_code = 'TK_NotStart' AND "
+                   "t.task_type = 'TT_Task' GROUP BY t.task_id HAVING COUNT(*) = 1 ORDER BY t.task_code LIMIT 1")
+
+
+def _setup_open_finish() -> None:
+    """A dangling end in DEMO-SS225: the only successor link (FS) of the first not started task with one successor
+    turned SS, so its finish drives nothing (p6_dangling suggests the matching FF of a ladder). The database is
+    changed: a copy is kept and the next reset_outputs puts it back."""
+    d = demo()
+    shutil.copyfile(d["db"], d["db"] + ".orig")
+    d["db_changed"] = True
+    con = sqlite3.connect(d["db"])
+    try:
+        tid = con.execute(OPEN_FINISH_SQL).fetchone()[0]
+        con.execute("UPDATE TASKPRED SET pred_type = 'PR_SS' WHERE pred_task_id = ?", (tid,))
+        con.commit()
+    finally:
+        con.close()
+
+
+def _setup_previous_audit() -> None:
+    """An earlier health check of DEMO-SS225 saved as a snapshot (a full p6_health_check run): the audit then
+    compares with it (p6_health_check compare_with="previous"). reset_outputs removes it before the next run."""
+    demo()["call"]("p6_health_check", project="DEMO-SS225")
+
+
 # meta.json "golden_setup": what the demo needs before that skill's golden runs (only for that skill: the next
 # run's reset_outputs puts the demo back as build_db left it)
-SETUPS = {"seed_edit_log": _setup_seed_edit_log}
+SETUPS = {"seed_edit_log": _setup_seed_edit_log, "open_finish": _setup_open_finish,
+          "previous_audit": _setup_previous_audit}
 
 
 def reset_outputs() -> None:
     """Before each golden run: no health snapshot and no output file left by an earlier skill, the edit log
     and the backups as the build left them (the rendering never depends on the order skills run in)."""
     d = demo()
+    if d.get("db_changed"):  # a setup changed the database (open_finish): the copy goes back first
+        shutil.copyfile(d["db"] + ".orig", d["db"])
+        os.remove(d["db"] + ".orig")
+        d["db_changed"] = False
     shutil.rmtree(os.path.join(d["work"], "editlog", "health"), ignore_errors=True)
     for name in os.listdir(d["work"]):
         path = os.path.join(d["work"], name)
@@ -934,7 +1063,8 @@ def golden(skill: dict, k: int = 0) -> tuple[str, dict, dict]:
     if errs:
         raise ValueError(f"src/{skill['name']}: " + "; ".join(errs))
     reset_outputs()
-    setup = skill["meta"].get("golden_setup")
+    more = skill["meta"].get("more_examples", [])[k - 1] if k else {}
+    setup = more.get("golden_setup", skill["meta"].get("golden_setup"))
     if setup:
         SETUPS[setup]()
     args = example_args(skill, k)

@@ -11,6 +11,6 @@
     {"name": "company", "description": "Company name in the sidebar (may be empty)", "default": ""},
     {"name": "colors", "description": "Colors 'primary,accent' in hex, for example 1F3864,C00000 (may be empty)", "default": ""}
   ],
-  "min_app_version": "1.9.0",
+  "min_app_version": "4.0.0",
   "example_args": {"project": "DEMO-SS225", "path": "{work}/DEMO-SS225.xlsx"}
 }

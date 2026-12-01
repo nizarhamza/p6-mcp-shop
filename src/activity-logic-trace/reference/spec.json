@@ -4,7 +4,7 @@
 {"id": "act", "tool": "p6_get_activity", "args": {"project": "{project}", "task_code": "{task_code}"}, "why": "the activity: status, dates, float, calendar, constraint, link counts"},
 {"id": "pred", "tool": "p6_get_relationships", "args": {"project": "{project}", "task_code": "{task_code}", "direction": "pred", "limit": 20}, "why": "its predecessors"},
 {"id": "succ", "tool": "p6_get_relationships", "args": {"project": "{project}", "task_code": "{task_code}", "direction": "succ", "limit": 20}, "why": "its successors"},
-{"id": "drv", "tool": "p6_driving_path", "args": {"project": "{project}", "target": "{task_code}", "limit": 15}, "why": "the predecessors that drive its early dates and what starts each chain"},
+{"id": "drv", "tool": "p6_driving_path", "args": {"project": "{project}", "activity": "{task_code}", "limit": 15}, "why": "the predecessors that drive its early dates and what starts each chain"},
 {"id": "fo", "tool": "p6_float_origin", "args": {"project": "{project}", "task_code": "{task_code}", "limit": 15}, "optional": true, "why": "the successors that set its late dates, up to the source of its float"}
 ],
 "slots": {

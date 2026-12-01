@@ -6,6 +6,6 @@
     {"name": "xer_path", "description": "Full path of the XER file", "default": null},
     {"name": "project", "description": "Project ID as shown in P6 (the project to update)", "default": null}
   ],
-  "min_app_version": "1.9.0",
+  "min_app_version": "4.0.0",
   "example_args": {"xer_path": "{work}/DEMO-SS225.xer", "project": "DEMO-SS225"}
 }

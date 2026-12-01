@@ -6,10 +6,13 @@ of nizarhamza/p6-mcp at the tag pinned in the workflows (P6MCP_REF, put on PYTHO
 only, except build: it renders each example report through the golden harness (tools/golden.py), which
 runs the app's tools on the demo database of that checkout's test fixtures.
 
-    python tools/catalog.py build      # skills/<name>/ of every src/<name>/ (core skills), index.json
+    python tools/catalog.py build      # v4/skills/<name>/ of every src/<name>/ (core skills), v4/index.json
     python tools/catalog.py publish --event "$GITHUB_EVENT_PATH" --out result.json
-    python tools/catalog.py index      # rebuild index.json (after removing a skill by hand)
-    python tools/catalog.py check      # every skill valid and index.json up to date (exit 1 otherwise)
+    python tools/catalog.py index      # rebuild v4/index.json (after removing a skill by hand)
+    python tools/catalog.py check      # every skill valid and v4/index.json up to date (exit 1 otherwise)
+
+The paths follow the pinned app (shop.INDEX, shop.SKILLS): with MCP for Primavera P6 4.0, v4/index.json and
+v4/skills/; the root index.json and skills/ are the 3.x catalog, frozen (3.x apps read them).
 
 Core skills (src/<name>/, listed in core.json for the app's first install) are written by the maintainer
 and built here; shared skills come from approved issues. The issue body is untrusted text: it is only
@@ -31,6 +34,9 @@ import sys
 from p6mcp import shop, skills
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Where the pinned app reads the catalog: 4.0 reads v4/index.json and v4/skills/ (the root index.json and skills/ stay
+# the frozen 3.x catalog); an app before 4.0 has no shop.SKILLS and reads the root
+SKILLS = getattr(shop, "SKILLS", "skills")
 SECTION = "Skill"  # label of the issue form's JSON field (id: skill)
 MAINTAINER = shop.REPO.split("/")[0]  # author of the core skills
 SRC = "src"  # core skill sources: src/<name>/ (see docs/AUTHORING.md)
@@ -64,8 +70,12 @@ def parse_issue(body: str) -> dict:
     return item
 
 
+def _skills_dir(root: str) -> str:
+    return os.path.join(root, *SKILLS.split("/"))
+
+
 def _meta_path(root: str, name: str) -> str:
-    return os.path.join(root, "skills", name, shop.META)
+    return os.path.join(_skills_dir(root), name, shop.META)
 
 
 def _write(path: str, text: str) -> None:
@@ -86,7 +96,7 @@ def write_skill(root: str, meta: dict) -> None:
     """skills/<name>/: p6mcp.json (what the app installs) plus SKILL.md (as the app writes it for the clients)
     and the reference files to browse. The folder is rewritten: files of an earlier version that are gone
     are removed."""
-    folder = os.path.join(root, "skills", meta["name"])
+    folder = os.path.join(_skills_dir(root), meta["name"])
     if os.path.isdir(folder):
         shutil.rmtree(folder)
     skill = skills.from_config(shop.to_stored(meta))
@@ -130,7 +140,7 @@ def publish(event: dict, root: str = ROOT, now: str | None = None) -> dict:
     write_index(root, now)
     return {"name": name, "version": version, "commit": f"Publish {name} v{version} (#{issue['number']})",
             "message": f"Published **{name}** version {version}. MCP for Primavera P6 users see it on the Skill "
-                       f"shop page in a few minutes (`skills/{name}`)."}
+                       f"shop page in a few minutes (`{SKILLS}/{name}`)."}
 
 
 def core_names(root: str = ROOT) -> list[str]:
@@ -143,6 +153,61 @@ def core_names(root: str = ROOT) -> list[str]:
     if not isinstance(data, list) or not all(isinstance(n, str) for n in data):
         raise ValueError(f"{CORE} must be a list of skill names")
     return data
+
+
+def since_table() -> dict | None:
+    """The pinned app's p6mcp/data/since.json (the first release of each tool and argument), None before it existed."""
+    import p6mcp
+    path = os.path.join(os.path.dirname(p6mcp.__file__), "data", "since.json")
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _ver(v) -> tuple:
+    m = re.match(r"v?(\d+)\.(\d+)\.(\d+)", str(v or ""))
+    return tuple(int(x) for x in m.groups()) if m else (0, 0, 0)
+
+
+def needed_version(item: dict, table: dict) -> tuple[str, list[str]]:
+    """(lowest app version the skill's calls need, what needs it): every tool it names, and for a core skill the
+    argument names of its spec.json calls, against the app's since table."""
+    need, why = "0.0.0", []
+    tools = table.get("tools", {})
+
+    def take(v: str, what: str) -> None:
+        nonlocal need, why
+        if _ver(v) > _ver(need):
+            need, why = v, [what]
+        elif _ver(v) == _ver(need):
+            why.append(what)
+    for t in skills.item_tools(item):
+        if t in tools:
+            take(tools[t]["since"], t)
+    spec = next((f["text"] for f in item.get("files") or [] if f.get("path") == "reference/spec.json"), None)
+    try:
+        steps = json.loads(spec)["steps"] if spec else []
+    except (ValueError, KeyError, TypeError):
+        steps = []
+    for st in steps if isinstance(steps, list) else []:
+        t = st.get("tool") if isinstance(st, dict) else None
+        for a in (st.get("args") or {}) if t in tools else ():
+            v = tools[t]["args"].get(a)
+            if v:
+                take(v, f"{t}({a}=)")
+    return need, why
+
+
+def since_problems(item: dict, table: dict | None) -> list[str]:
+    """A skill whose calls need a newer app than its min_app_version (plan 7.3): that app would refuse them."""
+    if not table:
+        return []
+    need, why = needed_version(item, table)
+    if _ver(need) > _ver(item.get("min_app_version")):
+        return [f"min_app_version {item.get('min_app_version')} is too low: {', '.join(why[:5])} needs MCP for "
+                f"Primavera P6 {need}"]
+    return []
 
 
 def text_problems(where: str, text: str) -> list[str]:
@@ -182,6 +247,20 @@ def core_item(skill: dict, example: str) -> dict:
             "min_app_version": meta["min_app_version"]}
 
 
+def _first_version(root: str, name: str) -> int:
+    """Version of a skill new to this catalog: 1, or one more than its version in the frozen 3.x catalog (root
+    skills/) when SKILLS is another folder (v4/skills). Versions only go up across catalogs: an app keeps an
+    installed copy whose version is at least the bundled one (core_skills.install offline), so a 4.0 skill must
+    number above the 3.x one it replaces."""
+    if SKILLS == "skills":
+        return 1
+    path = os.path.join(root, "skills", name, shop.META)
+    if not os.path.isfile(path):
+        return 1
+    with open(path, encoding="utf-8") as fh:
+        return int(json.load(fh).get("version") or 0) + 1
+
+
 def build(root: str = ROOT, now: str | None = None) -> dict:
     """skills/<name>/ of every core skill source src/<name>/ (example report rendered by the golden harness),
     a new version only when the content changed; built-in entries of older catalogs removed; index.json
@@ -204,6 +283,7 @@ def build(root: str = ROOT, now: str | None = None) -> dict:
             continue
         item = core_item(skill, example)
         errs += [f"src/{name}: {e}" for e in skills.check_skill(item, strict=True)]
+        errs += [f"src/{name}: {e}" for e in since_problems(item, since_table())]
         texts = [("template.md", item["template"]), ("description", item["description"])]
         texts += [(f["path"], f["text"]) for f in item["files"]]
         errs += [e for p, t in texts for e in text_problems(f"src/{name} {p}", t)]
@@ -216,7 +296,7 @@ def build(root: str = ROOT, now: str | None = None) -> dict:
             errs += [f"src/{name}: {e}" for e in house(skills.from_config(shop.to_stored(item)), _tool_params)]
         old = _read_meta(root, name)
         if old is not None and not old.get("builtin") and old.get("author") != MAINTAINER:
-            errs.append(f"src/{name}: skills/{name} is a shared skill of @{old.get('author')}: rename the core skill")
+            errs.append(f"src/{name}: {SKILLS}/{name} is a shared skill of @{old.get('author')}: rename the core skill")
         items[name] = (item, old)
     if errs:
         raise ValueError("; ".join(errs))
@@ -227,10 +307,11 @@ def build(root: str = ROOT, now: str | None = None) -> dict:
         if same:
             meta.update(version=old.get("version"), published_at=old.get("published_at"))
         else:
-            meta.update(version=int(old.get("version") or 0) + 1 if old is not None else 1, published_at=now)
+            meta.update(version=int(old.get("version") or 0) + 1 if old is not None else _first_version(root, name),
+                        published_at=now)
         write_skill(root, meta)
         (unchanged if same else written).append(name)
-    base = os.path.join(root, "skills")
+    base = _skills_dir(root)
     for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         old = _read_meta(root, name) if os.path.isfile(_meta_path(root, name)) else None
         if old is not None and old.get("builtin") and name not in items:
@@ -243,7 +324,7 @@ def build(root: str = ROOT, now: str | None = None) -> dict:
 def build_index(root: str = ROOT, now: str | None = None) -> dict:
     entries = []
     core = set(core_names(root))
-    base = os.path.join(root, "skills")
+    base = _skills_dir(root)
     for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         path = _meta_path(root, name)
         if not os.path.isfile(path):
@@ -279,28 +360,29 @@ def check(root: str = ROOT) -> list[str]:
     skill, core.json naming a skill without source or folder, a stale index. (Whether skills/ matches src/ is
     checked by running build and comparing: see .github/workflows/check.yml.)"""
     errs = []
-    base = os.path.join(root, "skills")
+    base = _skills_dir(root)
     for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         path = _meta_path(root, name)
         if not os.path.isfile(path):
-            errs.append(f"skills/{name}: no {shop.META}")
+            errs.append(f"{SKILLS}/{name}: no {shop.META}")
             continue
         with open(path, encoding="utf-8") as fh:
             meta = json.load(fh)
         if meta.get("builtin"):
-            errs.append(f"skills/{name}: a built-in entry (the app has none since 1.9.0): run python "
+            errs.append(f"{SKILLS}/{name}: a built-in entry (the app has none since 1.9.0): run python "
                         "tools/catalog.py build")
         else:
-            errs += [f"skills/{name}: {e}" for e in shop.check_shared(meta)]
+            errs += [f"{SKILLS}/{name}: {e}" for e in shop.check_shared(meta)]
+            errs += [f"{SKILLS}/{name}: {e}" for e in since_problems(meta, since_table())]
         if meta.get("name") != name:
-            errs.append(f"skills/{name}: holds the skill {meta.get('name')!r}")
+            errs.append(f"{SKILLS}/{name}: holds the skill {meta.get('name')!r}")
     try:
         core = core_names(root)
     except (OSError, ValueError) as e:
         return errs + [f"{CORE}: {e}"]
     for n in core:
         if not os.path.isdir(os.path.join(root, SRC, n)) or not os.path.isfile(_meta_path(root, n)):
-            errs.append(f"{CORE}: {n!r} needs src/{n} and skills/{n} (run python tools/catalog.py build)")
+            errs.append(f"{CORE}: {n!r} needs src/{n} and {SKILLS}/{n} (run python tools/catalog.py build)")
     try:
         with open(os.path.join(root, shop.INDEX), encoding="utf-8") as fh:
             current = json.load(fh)

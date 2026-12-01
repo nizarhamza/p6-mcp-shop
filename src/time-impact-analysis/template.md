@@ -19,8 +19,8 @@ so do not read further pages.
 For this skill:
 - Build the fragnet edits from the fragnet the user gave: a JSON list of edit objects, in this order.
   1. One add_activity edit per new activity, with the keys op "add_activity", task_code (the new Activity
-     ID), task_name, original_days (the duration in days) and task_type "TT_Task". A start milestone is
-     task_type "TT_Mile", a finish milestone "TT_FinMile", both without original_days. Add wbs (a WBS
+     ID), task_name, original_days (the duration in days) and task_type "task". A start milestone is
+     task_type "start_milestone", a finish milestone "finish_milestone", both without original_days. Add wbs (a WBS
      code), calendar (a calendar name), or constraint with constraint_date, only when the user gives them.
   2. Then one add_link edit per link, with the keys op "add_link", predecessor_code, successor_code and
      rel_type "FS" (or "SS", "FF", "SF"), and lag_days only when the user gives a lag.

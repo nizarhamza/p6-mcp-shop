@@ -2,7 +2,27 @@
 
 Core skills are the P6 skills the maintainer writes and MCP for Primavera P6 (called P6 MCP before 2.0) 1.9.0
 and later installs on first start (the names in `core.json`). Each one lives in `src/<name>/`;
-`python tools/catalog.py build` turns it into the published folder `skills/<name>/`. Shared skills (from the
+`python tools/catalog.py build` turns it into the published folder `v4/skills/<name>/` (the folder and index the
+pinned app reads: `shop.SKILLS`, `shop.INDEX`; 4.0 reads `v4/`, and the root `skills/` and `index.json` stay the
+frozen 3.x catalog). Since 4.0 every source needs MCP for Primavera P6 4.0.0 (`min_app_version`): the calls use
+the 4.0 names (`activity`, `limit`, status and activity type names) and the brief rows.
+
+Since versions (plan 7.3): the app publishes `p6mcp/data/since.json`, the first release of each tool and argument.
+`catalog.py build` and `check` refuse a skill whose calls (the tools it names, and the argument names of its
+spec.json calls) need a newer app than its `min_app_version`. Result fields are not versioned: a skill that reads a
+field added in a release says so with its `min_app_version` by hand.
+
+Strict mode (plan 7.3): every slot and table must be read from a real result in at least one golden run (the
+published example or a `more_examples` run). A step that fails or is skipped in every run, or a part that holds only
+an error (such as `compare` without an earlier audit), leaves it unchecked and fails the tests: add a
+`more_examples` run, with its own `golden_setup` when the demo needs one (`previous_audit`, `open_finish`,
+`seed_edit_log`). The nightly workflow runs the whole check against the app's main branch (informational).
+
+Brief rows (4.0): the tools leave null values out of their rows. The harness runs each call that has `detail`
+twice, as the skill asks and with `detail="full"`: a slot or column path that the brief result lacks but the full
+one has is null; a path neither has is a mistake and fails the build. A field under a part that holds only `error`
+(such as `compare` of `p6_health_check` when there is no earlier snapshot) is null, a table on such a part is left
+out, and a path ending in `error` is null when the part worked. Shared skills (from the
 Share a P6 skill issue form) keep their own path: see the README.
 
 ## The accuracy contract
@@ -71,7 +91,8 @@ Primavera P6 checkout.
 A skill of `src/` whose name is not in `core.json` is built, tested and published the same way, but it is a
 shop skill: the app lists it on the Skill shop page and the user installs it (no `"core": true` in
 `index.json`, not bundled). Since 3.8.0 of the catalog: activity-logic-trace and lookahead-export; since the
-pin to app 3.8.0: calendar-review and edit-audit-trail.
+pin to app 3.8.0: calendar-review and edit-audit-trail; since the 4.0 catalog: schedule-fix-apply (writes: the
+dangling and redundant link fixes as two dry runs, applied on the user's yes) and monthly-progress-report.
 
 The version goes up by one only when the published content changes; a build with nothing new rewrites
 nothing, so `git status` stays clean (the check workflow fails otherwise). Built-in entries of older
@@ -128,7 +149,7 @@ why the markers are `[table: name]` and not HTML comments, and why tables use `|
     never a placeholder of `report.md` (show what the call echoes instead). `example_args` gives the value
     itself (a list or a dict, or JSON text); empty (default `""`) leaves the key out like any argument.
   - `"{=step.path}"` alone is a field of an earlier call's result (`"target": "{=late.rows.0.task_code}"`).
-    When it is null or missing, or that call failed, the step is skipped: its result is `{error}`.
+    When it is null, missing or an empty list, or that call failed, the step is skipped: its result is `{error}`.
   - Every key must be a parameter of the tool. `dry_run`, `confirmation_token`, `confirmation_text` and
     `confirm` are refused: a write tool (`p6_import_xer`) only runs as a dry run, and a skill applies a
     change only through prose in `template.md`, after the user's explicit yes.

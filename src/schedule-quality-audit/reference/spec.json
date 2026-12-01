@@ -2,8 +2,7 @@
 "spec": 1,
 "steps": [
 {"id": "cv", "tool": "p6_cpm_validate", "args": {"project": "{project}", "limit": 5}, "why": "engine against the last F9: the critical path test relies on it"},
-{"id": "hc", "tool": "p6_health_check", "args": {"project": "{project}"}, "why": "full DCMA 14 run: checks, score, thresholds, baseline (saves a snapshot)"},
-{"id": "tr", "tool": "p6_health_check_compare", "args": {"project": "{project}", "before": "previous", "after": "latest"}, "optional": true, "why": "trend since the previous audit (fails when there is none)"},
+{"id": "hc", "tool": "p6_health_check", "args": {"project": "{project}", "compare_with": "previous"}, "why": "full DCMA 14 run: checks, score, thresholds, baseline; saves a snapshot and compares it with the previous audit (compare.error when there is none)"},
 {"id": "dg", "tool": "p6_dangling", "args": {"project": "{project}", "limit": 15}, "why": "open starts and open finishes with a suggested link"},
 {"id": "rd", "tool": "p6_redundant_links", "args": {"project": "{project}", "limit": 15}, "why": "links that are candidates for removal"},
 {"id": "fa", "tool": "p6_float_analysis", "args": {"project": "{project}"}, "why": "total and free float distribution of the open activities"},
@@ -27,7 +26,7 @@
 "lags": {"step": "hc", "path": "checks.lags.count", "format": "int", "unit": "count", "meaning": "links (open successor) with a positive lag"},
 "high_float": {"step": "hc", "path": "checks.high_float.count", "format": "int", "unit": "count", "meaning": "open activities above the high float limit"},
 "missed": {"step": "hc", "path": "checks.missed_tasks.count", "format": "int", "unit": "count", "meaning": "baseline activities due that are missed"},
-"trend_error": {"step": "tr", "path": "error", "format": "text", "meaning": "why there is no trend"},
+"trend_error": {"step": "hc", "path": "compare.error", "format": "text", "meaning": "why there is no trend"},
 "dangling": {"step": "dg", "path": "total", "format": "int", "unit": "count", "meaning": "open starts plus open finishes"},
 "redundant": {"step": "rd", "path": "total", "format": "int", "unit": "count", "meaning": "links that are candidates for removal"},
 "red_side_effects": {"step": "rd", "path": "side_effects.count", "format": "int", "unit": "count", "meaning": "open activities left without logic if all were removed"},
@@ -56,7 +55,7 @@
 {"key": "value", "head": "Value", "path": "value", "format": "n2"},
 {"key": "threshold", "head": "Threshold", "path": "threshold", "format": "n2", "none": "none"},
 {"key": "pass", "head": "Pass", "path": "pass", "format": "flag", "none": "not evaluated"}]},
-"trend": {"step": "tr", "rows": "checks", "cap": 17, "noun": "checks", "empty": "No check to compare.", "meaning": "Count at the previous audit and now, change, pass now.", "columns": [
+"trend": {"step": "hc", "rows": "compare.checks", "cap": 17, "noun": "checks", "empty": "No check to compare.", "meaning": "Count at the previous audit and now, change, pass now.", "columns": [
 {"key": "check", "head": "Check", "path": "_key", "format": "text"},
 {"key": "before", "head": "Count before", "path": "count.before", "format": "int", "unit": "count"},
 {"key": "after", "head": "Count now", "path": "count.after", "format": "int", "unit": "count"},

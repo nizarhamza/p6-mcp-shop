@@ -1,0 +1,11 @@
+{
+  "name": "schedule-fix-apply",
+  "title": "Schedule fix apply",
+  "description": "Fix the logic findings of a P6 schedule audit: the dangling ends with their suggested links and the redundant links (transitive, duplicate, marked deleted) that can go safely, both as dry runs with their plans, applied only on the user's explicit yes, then F9 in P6. Use when the user asks to fix the dangling ends or redundant links an audit found, or to clean up the logic of a schedule.",
+  "args": [
+    {"name": "project", "description": "Project ID as shown in P6", "default": null}
+  ],
+  "min_app_version": "4.0.0",
+  "example_args": {"project": "DEMO-SS225"},
+  "golden_setup": "open_finish"
+}

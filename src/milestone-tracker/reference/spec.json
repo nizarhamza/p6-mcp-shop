@@ -5,7 +5,7 @@
      "why": "every milestone by date with its baseline date and variance, counts, baseline, must finish date"},
     {"id": "late", "tool": "p6_milestones", "args": {"project": "{project}", "baseline": "{baseline}", "open_only": true, "order": "variance", "limit": 10},
      "why": "open milestones, largest variance in working days first"},
-    {"id": "drv", "tool": "p6_driving_path", "args": {"project": "{project}", "target": "{=late.rows.0.task_code}", "limit": 15},
+    {"id": "drv", "tool": "p6_driving_path", "args": {"project": "{project}", "activity": "{=late.rows.0.task_code}", "limit": 15},
      "why": "driving predecessors of the open milestone with the largest variance"},
     {"id": "ct", "tool": "p6_milestones", "args": {"project": "{project}", "baseline": "{baseline}", "codes": "{contract}", "limit": 20}, "when": "contract",
      "why": "the contract milestones given"}

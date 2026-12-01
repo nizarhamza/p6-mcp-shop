@@ -32,6 +32,14 @@ HARD = ("CS_MSO", "CS_MEO", "CS_MSOB", "CS_MEOB", "CS_MANDSTART", "CS_MANDFIN")
 MS_CAP = 15
 
 
+# 4.0: the fragnet edits name the activity type (task, start_milestone, finish_milestone); results show the P6 code
+TYPE_CODES = {"task": "TT_Task", "start_milestone": "TT_Mile", "finish_milestone": "TT_FinMile"}
+
+
+def _code(name) -> str:
+    return TYPE_CODES.get(name or "task", name)
+
+
 def _edits(o) -> list:
     v = o.args["fragnet"]
     return json.loads(v) if isinstance(v, str) else v
@@ -61,7 +69,7 @@ def _with_fragnet(o) -> tuple[dict, list]:
                                    "late_start_date", "late_end_date", "cstr_type", "cstr_date", "cstr_type2",
                                    "cstr_date2", "expect_end_date", "total_float_hr_cnt", "free_float_hr_cnt")}
             a.update(task_id=next_id, task_code=e["task_code"], task_name=e["task_name"],
-                     task_type=e.get("task_type") or "TT_Task", status_code="TK_NotStart", proj_id=net["pid"],
+                     task_type=_code(e.get("task_type")), status_code="TK_NotStart", proj_id=net["pid"],
                      clndr_id=cid, cal=cal, remain_drtn_hr_cnt=h, target_drtn_hr_cnt=h, ext=False, fragnet=True,
                      edit=e)
             acts[next_id] = a
@@ -177,7 +185,7 @@ def edits(o):
     for e in _edits(o):
         if e["op"] == "add_activity":
             d = float(e.get("original_days") or 0)
-            out.append({"edit": Contains("add activity", e["task_code"], e.get("task_type") or "TT_Task", f"{d:g} d")})
+            out.append({"edit": Contains("add activity", e["task_code"], _code(e.get("task_type")), f"{d:g} d")})
         else:
             lag = float(e.get("lag_days") or 0)
             out.append({"edit": Contains(f"add {e.get('rel_type') or 'FS'} {e['predecessor_code']} -> "

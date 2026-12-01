@@ -24,14 +24,14 @@ def test_source_has_no_problem(name, demo):
 def test_skills_folder_is_the_build_of_src(name, rendered):
     """skills/<name> holds what build writes: same template, same reference files, example.md = rendering."""
     skill, text, _results, _raw, _args = rendered[name]
-    with open(os.path.join(ROOT, "skills", name, "p6mcp.json"), encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, *catalog.SKILLS.split("/"), name, "p6mcp.json"), encoding="utf-8") as fh:
         meta = json.load(fh)
     item = catalog.core_item(skill, text)
     assert meta["template"] == item["template"], "template.md changed: run python tools/catalog.py build"
     assert meta["files"] == item["files"], "a reference file changed: run python tools/catalog.py build"
-    with open(os.path.join(ROOT, "skills", name, "reference", "example.md"), encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, *catalog.SKILLS.split("/"), name, "reference", "example.md"), encoding="utf-8") as fh:
         assert fh.read() == text
-    with open(os.path.join(ROOT, "skills", name, "SKILL.md"), encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, *catalog.SKILLS.split("/"), name, "SKILL.md"), encoding="utf-8") as fh:
         assert fh.read() == skills.skill_md(skills.from_config(meta))
     assert skills.check_skill(item, strict=True) == []
     assert len(item["template"]) <= skills.MAX_TEXT and len(item["files"]) <= skills.MAX_FILES
@@ -143,3 +143,9 @@ def test_steps_text():
         '1. a = p6_x(project="{project}", weeks={weeks}, limit=5, include_completed=false): w.'
     assert golden.call_args(spec["steps"][0], {"project": "P", "weeks": "3"}, {"weeks"}) == \
         {"project": "P", "weeks": 3, "limit": 5, "include_completed": False}
+
+
+@pytest.mark.parametrize("name", golden.names())
+def test_every_slot_and_table_is_read_from_a_real_result(name, steps_run):
+    """Strict mode: a step that fails or is skipped in every golden run leaves its slots and tables unchecked."""
+    assert golden.unchecked(golden.load(name)["spec"], steps_run[name]) == []
