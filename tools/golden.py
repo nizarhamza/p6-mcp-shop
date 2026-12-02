@@ -48,7 +48,6 @@ import re
 import shutil
 import sqlite3
 import sys
-import tempfile
 from decimal import ROUND_HALF_UP, Decimal
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -879,8 +878,8 @@ def p6mcp_src() -> str:
 
 
 def demo() -> dict:
-    """{server, db, work, call, params, keep}: the demo database (built once per process in a temp folder:
-    demo.db and the two demo XER files) and the server pointed at it (writes allowed: dry runs)."""
+    """{server, db, work, call, params, keep}: the demo database (built once per process in a temp folder removed
+    at interpreter exit: demo.db and the two demo XER files) and the server pointed at it (writes allowed: dry runs)."""
     if _DEMO:
         return _DEMO
     fixtures = os.path.join(p6mcp_src(), "tests", "fixtures")
@@ -888,9 +887,15 @@ def demo() -> dict:
         raise RuntimeError(f"no tests/fixtures/make_demo.py in the app checkout {p6mcp_src()}: put a checkout "
                            "of nizarhamza/p6-mcp with its tests on PYTHONPATH, or set P6MCP_SRC")
     sys.path.insert(0, fixtures)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     os.environ[LANGUAGE_ENV] = LANGUAGE  # before the server is imported and before any call
     import make_demo
-    work = tempfile.mkdtemp(prefix="p6shop_golden_")
+    import tempwork
+    work = tempwork.make("p6shop_golden_")  # removed at exit, the server's connections closed first
+    if "p6mcp.server" not in sys.modules and not os.environ.get("P6MCP_CONFIG"):
+        # make_demo's throwaway config, in work (removed with it) but in a subfolder: reset_outputs removes the files
+        os.makedirs(os.path.join(work, "config"))
+        os.environ["P6MCP_CONFIG"] = os.path.join(work, "config", "config.json")
     db = os.path.join(work, "demo.db")
     info = make_demo.build_db(db, work)
     s = make_demo.server()
