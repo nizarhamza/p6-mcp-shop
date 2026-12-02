@@ -17,7 +17,6 @@ import json
 import os
 import shutil
 import sqlite3
-import tempfile
 
 from oracles import SUMMARY_TYPES, Contains, Oracle, Unchecked
 from oracles.delay_whatif import TF_TOL_H, _finish_activity, _order, _stored, cpm, limits
@@ -366,7 +365,8 @@ def _after_db(o) -> str:
     CPM's dates and total float on every open activity of the project, and the finish on PROJECT."""
     t = tia(o)
     net, after = t["net"], t["after"]
-    folder = tempfile.mkdtemp(prefix="p6shop_tia_")
+    import tempwork  # tools/tempwork.py (tools/ is on sys.path with the golden harness)
+    folder = tempwork.make("p6shop_tia_")  # removed by _dcma_after, or at exit when a failure left it open
     path = os.path.join(folder, os.path.basename(o.db))
     src = sqlite3.connect(f"file:{o.db}?mode=ro", uri=True)
     dst = sqlite3.connect(path)

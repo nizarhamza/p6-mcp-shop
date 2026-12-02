@@ -29,7 +29,8 @@ def event(item, author="planner1", number=7, fence=True, raw=None):
 
 class CatalogTest(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp()
+        self.root = tempfile.mkdtemp(prefix="p6shop_catalog_")
+        self.addCleanup(shutil.rmtree, self.root, True)  # plain files only: nothing keeps them open
 
     def read(self, *parts):
         with open(os.path.join(self.root, *parts), encoding="utf-8") as fh:
