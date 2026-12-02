@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - The month of the report is the month of the data date: name it from data_date, never from today.
 - The S-curve table is the monthly periods of the progress curve as returned; never total or average them.

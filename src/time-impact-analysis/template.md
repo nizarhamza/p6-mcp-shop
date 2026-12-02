@@ -16,6 +16,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - Build the fragnet edits from the fragnet the user gave: a JSON list of edit objects, in this order.
   1. One add_activity edit per new activity, with the keys op "add_activity", task_code (the new Activity

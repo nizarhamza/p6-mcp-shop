@@ -9,7 +9,7 @@
     {"name": "risks", "description": "Optional risk events: for each, an id, a name, a probability (0 to 1 or a percent) and the days it adds when it fires (a number, or min, likely and max) to some activities (Activity IDs, a WBS code, or an activity code value)", "default": "", "builds": "the risk events"},
     {"name": "correlations", "description": "Optional groups of activities whose durations move together: for each, a coefficient from 0 to 1 and the activities (Activity IDs, a WBS code, or an activity code value)", "default": "", "builds": "the correlation groups"}
   ],
-  "min_app_version": "4.0.0",
+  "min_app_version": "4.2.0",
   "example_args": {"project": "DEMO-SS225"},
   "more_examples": [
     {"about": "one risk event on the transformer factory test and one correlated group on the transformer chain", "args": {"risks": [{"id": "R1", "name": "Transformer factory test failure", "probability": 0.3, "impact": {"add_days": {"min": 10, "likely": 15, "max": 30}, "task_codes": ["PRC-TR-1050"]}}], "correlations": [{"coefficient": 0.8, "task_codes": ["PRC-TR-1040", "PRC-TR-1050", "PRC-TR-1060", "CON-HV-1040", "CON-HV-1050"]}]}}

@@ -13,6 +13,8 @@ so do not read further pages. Pass delay_days as a number.
 
 [rules]
 
+[word]
+
 For this skill:
 - The finish change is the delta field of the what-if: never work it out from two dates.
 

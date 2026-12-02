@@ -242,7 +242,8 @@ def core_item(skill: dict, example: str) -> dict:
             # stored as the app's Skills page stores a template (settings_logic.clean_skill: no leading or
             # trailing line break), so a restored core skill never reads as edited
             "template": skill["template"].replace(golden.STEPS_MARK, calls)
-            .replace(golden.RULES_MARK, golden.WRITE_RULES).strip("\n"),
+            .replace(golden.RULES_MARK, golden.WRITE_RULES)
+            .replace(golden.WORD_MARK, golden.WORD_RULE).strip("\n"),
             "files": [{"path": p, "text": texts[p]} for p in REF_FILES],
             "min_app_version": meta["min_app_version"]}
 

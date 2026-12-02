@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - The two fixed sentences of report.md (run it before F9; ask for a reschedule when not trusted) are written
   as they are, in the user's language: add no other advice.

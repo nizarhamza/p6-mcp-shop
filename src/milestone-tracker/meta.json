@@ -7,6 +7,6 @@
     {"name": "baseline", "description": "Project ID of the baseline to compare with (empty: the project baseline set in P6)", "default": ""},
     {"name": "contract", "description": "Activity IDs of the contract milestones, separated by commas (empty: no contract table)", "default": ""}
   ],
-  "min_app_version": "4.0.0",
+  "min_app_version": "4.2.0",
   "example_args": {"project": "DEMO-SS225", "contract": "MS-1080,MS-1090,MS-1100,MS-1999"}
 }

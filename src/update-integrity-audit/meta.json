@@ -6,6 +6,6 @@
     {"name": "project", "description": "Project ID of the update to review", "default": null},
     {"name": "previous", "description": "Project ID of the previous update (or a baseline saved from it)", "default": null}
   ],
-  "min_app_version": "4.0.0",
+  "min_app_version": "4.2.0",
   "example_args": {"project": "DEMO-SS225", "previous": "DEMO-SS225_PREV"}
 }

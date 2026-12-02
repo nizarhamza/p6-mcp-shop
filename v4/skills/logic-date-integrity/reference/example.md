@@ -9,7 +9,7 @@ Run this check before pressing F9 on an imported update, because F9 overwrites t
 - Open activities: 75; match rate 1.00 (early and late dates and total float the same); differing: 0.
 - Completed activities: 139; match rate 1.00 (early dates the same); differing: 0.
 - Project finish: engine 2027-10-05 17:00, last F9 2027-10-05 17:00.
-- Trusted (match rate at least 0.99): yes. Engine version 23.
+- Trusted (match rate at least 0.99): yes. Engine version 24.
 
 ## Activities whose stored dates differ
 

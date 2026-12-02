@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - The counts of the "At a glance" list come from the totals of the call, which cover every project of the EPS
   even when the table shows only the first page.

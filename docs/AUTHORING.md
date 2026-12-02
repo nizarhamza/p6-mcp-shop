@@ -75,7 +75,11 @@ meaning) and `reference/example.md` (the harness rendering on the demo project).
 there) and the line `[rules]` the writing rules every core skill shares (`golden.WRITE_RULES`: placeholders,
 tables and their Showing or "Only the first" lines, `[if:]` blocks, number rounding and thousands, no
 arithmetic, notes ignored, the user's language, the checks); a skill's own instructions go in a "For this
-skill:" paragraph after it. The template is published without leading or trailing line breaks, as the app's
+skill:" paragraph after it. The optional line `[word]` (once at most, after `[rules]`) becomes the save as Word step
+(`golden.WORD_RULE`, since the pin to app 4.2.0): after the report the model offers to write it as a Word document
+with p6_export_report, the report as written. The read report skills carry it, with min_app_version 4.2.0;
+lookahead-brief leaves it out, as the Basic tool profile (which offers that skill) has no p6_export_report, and so
+do the write skills and the two file exports (export-dashboard, lookahead-export). The template is published without leading or trailing line breaks, as the app's
 Skills page stores it. The app fills every field of a template: the only braces `template.md` may hold are the
 skill's
 argument placeholders (write "a slot name in curly braces", never `{slot}`).

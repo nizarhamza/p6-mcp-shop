@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - Labor and nonlabor quantities are hours; material quantities are in the material's own unit (column Unit)
   and are never compared with a limit or added to hours.

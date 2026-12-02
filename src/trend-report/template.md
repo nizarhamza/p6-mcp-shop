@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - Give the call the Project IDs of the updates when the user names them, else the EPS ID; never both.
 - rows.-1 is the last row of t.rows: the latest update shown. The milestone dates table and the actions

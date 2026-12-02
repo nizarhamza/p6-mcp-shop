@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-02T08:28:42Z",
+  "generated_at": "2026-12-02T14:07:26Z",
   "skills": [
     {
       "schema": 1,
@@ -10,6 +10,7 @@
       "description": "Why an activity of a P6 project is where it is: its predecessors and successors, the driving predecessors and what starts each driving chain, the successors that set its late dates up to the source, and where its total float comes from (read only). Use when the user asks why an activity starts or finishes when it does, what drives it, what it drives or where its float comes from.",
       "tools": [
         "p6_driving_path",
+        "p6_export_report",
         "p6_float_origin",
         "p6_get_activity",
         "p6_get_relationships",
@@ -17,12 +18,12 @@
         "p6_query_activities"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-12-01T08:25:33Z",
-      "sha256": "e2050324343cb64d5bdd321a401967a05795dce79920560108d41db58a8048ee"
+      "version": 3,
+      "published_at": "2026-12-02T14:07:26Z",
+      "sha256": "a9f21d74c861d508aa6f5df32d32a9278db548e758eed98027a4704a1b88fafe"
     },
     {
       "schema": 1,
@@ -32,18 +33,19 @@
       "description": "Variance of a P6 project against its baseline or another project: finish variance, slip causes, the activities that moved most, logic changes and earned value at the data date. Use when the user asks to compare a project with its baseline or with another version.",
       "tools": [
         "p6_compare_projects",
+        "p6_export_report",
         "p6_list_projects",
         "p6_progress_curve",
         "p6_project_summary"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 4,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "c768c42187d21bdc71d05188c6d62989a0a749d24198883ef4bd4a60a358699d"
+      "sha256": "3844cec2fa4f246a93db04cb7bf7df877567464b1d56ef9bcd805705e02943a6"
     },
     {
       "schema": 1,
@@ -53,16 +55,17 @@
       "description": "Calendars of a P6 project and their problems: the project, activity and resource calendars it uses, holiday gaps per year, holidays one calendar works and the project calendar does not, work weeks that differ from the project calendar and stale hours per day, with proposals to make in P6 (read only, no calendar is changed). Use when the user asks to check or review the calendars of a project, its holidays or its hours per day.",
       "tools": [
         "p6_calendar_check",
+        "p6_export_report",
         "p6_list_calendars",
         "p6_list_projects"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-12-01T08:25:33Z",
-      "sha256": "ce4adf213bec37e132acca0c06e8d90fcedb68ec14b27fa721b5235a7a73172a"
+      "version": 3,
+      "published_at": "2026-12-02T14:07:26Z",
+      "sha256": "5d4f56b57e3dfa25f0eab808152fe324269af42075ec5ce98be455bba8c2c630"
     },
     {
       "schema": 1,
@@ -92,6 +95,7 @@
       "description": "What-if impact of delaying one activity of a P6 project, computed in memory: the activity today, what drives it, where its float comes from, then the project finish, milestones, critical counts and the activities that move (the database is never written). Use when the user asks what happens if an activity is late or delayed.",
       "tools": [
         "p6_driving_path",
+        "p6_export_report",
         "p6_float_origin",
         "p6_get_activity",
         "p6_list_projects",
@@ -99,13 +103,13 @@
         "p6_schedule_whatif"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 5,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "092ff5f73cfa20218a18abf0840d73cab080a612264ae49a18a9e1616af1c2b1"
+      "sha256": "e8ac0559395b70cc789593f148dec282a0dce4b4cee2b8c7b2760ea68cfa9054"
     },
     {
       "schema": 1,
@@ -115,16 +119,17 @@
       "description": "What MCP for Primavera P6 changed in a P6 project and when, from its edit log: one page of the confirmed writes, newest first (tool, change, commit, backup in force, undone by a restore), whether the project is stale (changed after its last F9) and by what, and the backup copies a change can be undone with (read only). Use when the user asks what the AI changed, for the edit history or audit trail of a project, or which backups exist.",
       "tools": [
         "p6_edit_log",
+        "p6_export_report",
         "p6_list_backups",
         "p6_list_projects"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-12-01T08:25:33Z",
-      "sha256": "5ea89517f8faf5e825cb30f9ffcb8b051296a86ada39d8104ed4f01d6e6c7c3b"
+      "version": 3,
+      "published_at": "2026-12-02T14:07:26Z",
+      "sha256": "3fbbb853d4aad0e939c45f04d76e92941afc18bbec64937ce2e1666bd4fb9560"
     },
     {
       "schema": 1,
@@ -154,18 +159,19 @@
       "description": "Total float profile of a P6 project: float statistics, distribution by range, the float paths of the last F9 and the near-critical activities (total float above 0 and within a few days). Use when the user asks about float, near-critical work, float paths or how much float the schedule has left.",
       "tools": [
         "p6_critical_path",
+        "p6_export_report",
         "p6_float_analysis",
         "p6_float_paths",
         "p6_list_projects"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 4,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "16a670db64555a885477c346a75fca6d86e19d3b6f28eb62f69208e3fdc4db9a"
+      "sha256": "0d73cc78ad8d694d30d63913971a91dae3d48fb48cf4a7ff02314a5d845936ea"
     },
     {
       "schema": 1,
@@ -192,17 +198,18 @@
       "title": "List projects by EPS",
       "description": "List the projects of the database grouped by EPS, with status, data date and finish (template projects and baselines left out). Use when the user asks which projects the database holds or what an EPS contains.",
       "tools": [
+        "p6_export_report",
         "p6_list_eps",
         "p6_list_projects"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 4,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "5038fa670deec21eb5cd5b2d1cb56ab857bc75398bae49be8e54d2ebbbc98162"
+      "sha256": "6669e7ee3fe9eafb79c3d1b864cb60fc0157da8e79c752bf9e3c9eefaf1bce4d"
     },
     {
       "schema": 1,
@@ -212,17 +219,18 @@
       "description": "Checks that the stored dates of a P6 project follow from its logic, durations and schedule options: this server's CPM engine against the last F9, the activities whose dates differ with their probable cause, and the schedule options in force (read only). Use before pressing F9 on an imported update, or when the user asks whether the submitted dates can be trusted.",
       "tools": [
         "p6_cpm_validate",
+        "p6_export_report",
         "p6_list_projects",
         "p6_schedule_options"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 4,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "e62571909e5ddfbffe5c149c2d467b534c818b8286dc10bde5155c219281b862"
+      "sha256": "1ce33ebbcc33d46d24e143362285ef958c7132fed89c259bfadefff14ad7da0f"
     },
     {
       "schema": 1,
@@ -270,17 +278,18 @@
       "description": "Milestones of a P6 project against its baseline: dates, variance in working and calendar days, float and critical flags, the open milestones most late and what drives the first one; with contract milestones given, their constraints, predecessors and float origin (the database is never written). Use when the user asks about milestones, key dates, contract milestones or how the milestones compare with the baseline.",
       "tools": [
         "p6_driving_path",
+        "p6_export_report",
         "p6_list_projects",
         "p6_milestones"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 4,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "66e87139fda254c39834329b8856c6ae44ff5e8ffa44cc254a65fcd1667105c1"
+      "sha256": "2964fb51d1324405fa3d92b3ad5c5abc9afd4876798940a25ace1e875569292e"
     },
     {
       "schema": 1,
@@ -290,18 +299,19 @@
       "description": "Monthly progress report of a P6 project in one call list: progress % and earned value at the data date, cost indexes, the finish against the must finish date and the baseline, the monthly S-curve, the milestones against the baseline, the critical path, and the trend across the updates when they are given (read only). Use when the user asks for a monthly report, a monthly progress report or a month-end status of a project.",
       "tools": [
         "p6_critical_path",
+        "p6_export_report",
         "p6_milestones",
         "p6_progress_curve",
         "p6_project_summary",
         "p6_trend"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-12-01T08:25:33Z",
-      "sha256": "f6081d7dbf40ec16199573ec7383d4a132f5286c8dd479c9385ef032d14e9773"
+      "version": 2,
+      "published_at": "2026-12-02T14:07:26Z",
+      "sha256": "c196b92a7a310a768be2bf994e6781e6c85c1ce6114f35ca6fa09744aad9c5b7"
     },
     {
       "schema": 1,
@@ -310,15 +320,16 @@
       "title": "Portfolio review",
       "description": "Portfolio review of an EPS of P6 projects at a glance: one row per project with its finish against the baseline and the must finish date, lowest float, negative float and critical counts, % complete, SPI, CPI, whether it changed after its last F9 and its DCMA grade, worst project first, with the portfolio totals and the follow-up each finding calls for (read only). Use when the user asks how the projects of an EPS or of the portfolio are doing, which project is the latest or the most at risk, or for a portfolio or program report.",
       "tools": [
+        "p6_export_report",
         "p6_portfolio"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-12-02T08:28:42Z",
-      "sha256": "1e85c955654efcf3b501d21f2a3463a997f7e197567d7c7244d73babf0b2059c"
+      "version": 2,
+      "published_at": "2026-12-02T14:07:26Z",
+      "sha256": "d899876049c740ddb30779c5993d5eef132112dde77b314211920f064487d062"
     },
     {
       "schema": 1,
@@ -327,19 +338,20 @@
       "title": "Progress and earned value",
       "description": "Progress of a P6 project in units: % complete by every method, earned value and SPI at the data date, cost earned value (CPI, EAC), the S-curve per month or week against the baseline, and progress by WBS. Use when the user asks how far a project has progressed, for its earned value or SPI, or for an S-curve.",
       "tools": [
+        "p6_export_report",
         "p6_list_projects",
         "p6_list_wbs",
         "p6_progress_curve",
         "p6_project_summary"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 5,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "7a4a60626c072b007bd0eac6cc48eeed7a1da3cf2f3baa39c617fa9efd85bb82"
+      "sha256": "f6465c06e693a787bca13bb7983d45fb51454d3d04a43b5c753d69647414a746"
     },
     {
       "schema": 1,
@@ -348,18 +360,19 @@
       "title": "Resource loading review",
       "description": "Time-phased resource loading of a P6 project per month or week: per resource the totals, the peak period and the over-allocated periods against what its calendar and max units allow, the periods over the limit and the resources without a limit (read only). Use when the user asks about resource loading, histograms, peaks or over-allocated resources.",
       "tools": [
+        "p6_export_report",
         "p6_list_projects",
         "p6_resource_loading",
         "p6_resource_summary"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 4,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "5ffdfe0591ab150d1248e4ee4990f9bbf5d64bb6035221b069b7c557a9bf075e"
+      "sha256": "31183293d50667bd34d71b3416f646f4faa49b2eaea06e899de248b2f3bf6fa6"
     },
     {
       "schema": 1,
@@ -368,18 +381,19 @@
       "title": "Resource and WBS summary",
       "description": "Units and costs of a P6 project by resource, then activities and units by WBS and by activity status, with totals. Use when the user asks how hours, units or costs are spread over resources, WBS or status.",
       "tools": [
+        "p6_export_report",
         "p6_group_summary",
         "p6_list_projects",
         "p6_resource_summary"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 3,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "b828fb0d56b919fe80683ac6ef6320af481db596ba860dbdd6c0e65ac4e60901"
+      "sha256": "44e1454eb552c480bd471c6015796e3a47b7220e4c430122bde5484e8543f0e8"
     },
     {
       "schema": 1,
@@ -411,6 +425,7 @@
         "p6_calendar_check",
         "p6_cpm_validate",
         "p6_dangling",
+        "p6_export_report",
         "p6_float_analysis",
         "p6_float_origin",
         "p6_health_check",
@@ -418,13 +433,13 @@
         "p6_redundant_links"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 7,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 8,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "6567b33aed3af102a37c9acd0325edcb8fc7d9396c1fe2e77ca7667fc7dc80fb"
+      "sha256": "9fd1072305be8eb42c2b9b1d546815acef12813d727292f2ac11a2d226bb7019"
     },
     {
       "schema": 1,
@@ -434,17 +449,18 @@
       "description": "Monte Carlo schedule risk of a P6 project on this server's CPM engine: finish dates at p10, p50, p80 and p90, the chance to finish on time, the p80 buffer, milestones, the activities that drive the finish most often, optional risk events and correlated durations, and the assumptions (read only). Use when the user asks how likely the finish date is, for a risk analysis, a confidence level, a schedule contingency or the effect of risk events.",
       "tools": [
         "p6_cpm_validate",
+        "p6_export_report",
         "p6_list_projects",
         "p6_schedule_risk"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 5,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "8a29d15c389db0ecc8c5fac9353d7fa0b8ed8f644bad3cdae288f3f69303b654"
+      "sha256": "3c2928b40c66d7acd8e57094e4ade9684edd3397986c1cb30c3fa6d3080c92bf"
     },
     {
       "schema": 1,
@@ -454,17 +470,18 @@
       "description": "Time impact analysis of a delay event on a P6 project: the event is a fragnet of new activities linked to existing ones, inserted in memory by this server's CPM engine (the database is never written); reports the fragnet activities' dates and float, the delay to the project finish and to the milestones, the driving path from the fragnet to the finish and the assumptions (open ends, DCMA before and after). Use when the user asks for a time impact analysis, a fragnet, or the effect of a delay event or a change on the finish.",
       "tools": [
         "p6_cpm_validate",
+        "p6_export_report",
         "p6_list_projects",
         "p6_schedule_whatif"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 4,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "c5f5effb8f574c51767bd1498c86761d21ff5969e7e4d38254d671f70e3537a2"
+      "sha256": "ff3796b00735b444e653ccf9117a68d6ed63d155eba401920d17fd895dbdd791"
     },
     {
       "schema": 1,
@@ -473,19 +490,20 @@
       "title": "Trend across updates",
       "description": "Trend of a P6 schedule across its updates: per update the data date, finish and its variance against the first and the previous update, units % and baseline planned %, SPI, critical, near critical and negative float counts, DCMA grade, failed checks and BEI, milestone slips and what changed between updates (read only). Use when the user asks how a schedule evolved over its updates or for a trend report.",
       "tools": [
+        "p6_export_report",
         "p6_health_check",
         "p6_list_projects",
         "p6_trend",
         "p6_update_integrity"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 3,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "45e3008f5fa48281e1c95def48160887aa76228eb6df03a6bf5a7899489694b8"
+      "sha256": "7042466072758bfaa76eec9991985270dce12e9567f8b110e3dc0ddd395adb0a"
     },
     {
       "schema": 1,
@@ -516,17 +534,18 @@
       "tools": [
         "p6_calendar_check",
         "p6_compare_projects",
+        "p6_export_report",
         "p6_list_projects",
         "p6_update_integrity"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 5,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "0283f4d4b7e0477a515b48ec2fb14a02349e15c1b72feda1ac28d1fd61506261"
+      "sha256": "fa71e3ba4cc7f723c1be23fe1912f3498a5752b9e6ee933b559d5dd3654578f2"
     },
     {
       "schema": 1,
@@ -537,19 +556,20 @@
       "tools": [
         "p6_compare_projects",
         "p6_critical_path",
+        "p6_export_report",
         "p6_list_projects",
         "p6_lookahead",
         "p6_progress_check",
         "p6_project_summary"
       ],
       "writes": false,
-      "min_app_version": "4.0.0",
+      "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 6,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 7,
+      "published_at": "2026-12-02T14:07:26Z",
       "core": true,
-      "sha256": "f79ee7a909a22327f1712a695df364106df04cee7c386e7e19a6cb00d1851acd"
+      "sha256": "639605abf7f8e0b66ccf09aeda6d7254e26dd7ce58fb288418b39a81933ae500"
     }
   ]
 }

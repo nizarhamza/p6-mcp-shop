@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - A link drives when its gap is 0 on the dates of the last F9: copy the driving rows and the late gaps as
   returned, never work out a gap from two dates.
