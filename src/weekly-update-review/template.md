@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - The actions are the fixed sentences of report.md only: add no other advice.
 - previous is the Project ID of the previous update (a project or a saved baseline). Without it, call 6 is

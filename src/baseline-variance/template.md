@@ -12,3 +12,5 @@ so do not read further pages.
 [steps]
 
 [rules]
+
+[word]

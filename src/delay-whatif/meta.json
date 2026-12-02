@@ -7,6 +7,6 @@
     {"name": "task_code", "description": "Activity ID of the activity to delay", "default": null},
     {"name": "delay_days", "description": "Delay in days of the activity's calendar, added to its remaining duration", "default": "10"}
   ],
-  "min_app_version": "4.0.0",
+  "min_app_version": "4.2.0",
   "example_args": {"project": "DEMO-SS225", "task_code": "PRC-TR-1040"}
 }

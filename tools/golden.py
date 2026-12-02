@@ -87,6 +87,15 @@ IF_RE = re.compile(r"^\[if( not)?: ([a-z][a-z0-9_]*)\]$")
 END_IF = "[end if]"
 STEPS_MARK = "[steps]"
 RULES_MARK = "[rules]"  # template.md: the writing rules every core skill shares (WRITE_RULES)
+# template.md of a read report skill, at most once (app 4.2.0: names p6_export_report, so min_app_version 4.2.0;
+# a skill offered in the Basic profile leaves it out, that profile has no p6_export_report)
+WORD_MARK = "[word]"
+WORD_RULE = """Save as Word: after the report, ask once whether the user wants it as a Word document. On a yes, call
+p6_export_report with markdown = the report exactly as you wrote it (every heading, line and table, no figure
+changed), path = the .docx path the user gives (a remote client gives file_name instead and hands the user the
+download link), project = the Project ID the report is about (left out for a report on several projects), and
+prepared_by, revision, company, colors or template (a .docx or .dotx of the user's) only when the user gives
+them. The tool writes the file only, never the database."""
 WRITE_RULES = """Write the report:
 1. Start from reference/report.md. Replace each slot placeholder (a slot name in curly braces) by the field
    named in spec.json slots (call and path), written in the slot's format (reference/fields.md). An argument
@@ -323,6 +332,8 @@ def problems(skill: dict, tool_params: dict | None = None) -> list[str]:
         errs.append(f"template.md must hold the line {STEPS_MARK} once (the calls of spec.json go there)")
     if skill["template"].count(RULES_MARK) != 1:
         errs.append(f"template.md must hold the line {RULES_MARK} once (the writing rules every core skill shares)")
+    if skill["template"].count(WORD_MARK) > 1:
+        errs.append(f"template.md may hold the line {WORD_MARK} once at most (the save as Word step)")
     if "{" in SLOT_RE.sub(lambda m: "" if m.group(1) in args else m.group(0), skill["template"]):
         errs.append("template.md: a brace that is not an argument placeholder (the app leaves no field unfilled: "
                     "write 'a slot name in curly braces' instead of {slot})")

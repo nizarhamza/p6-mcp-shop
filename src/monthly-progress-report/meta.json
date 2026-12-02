@@ -7,7 +7,7 @@
     {"name": "baseline", "description": "Project ID of the baseline (empty: the project baseline)", "default": ""},
     {"name": "updates", "description": "Project IDs of the earlier updates and this one, separated by commas, for the trend section (empty: no trend)", "default": ""}
   ],
-  "min_app_version": "4.0.0",
+  "min_app_version": "4.2.0",
   "example_args": {"project": "DEMO-SS225", "updates": "DEMO-SS225_BL,DEMO-SS225_PREV,DEMO-SS225"},
   "more_examples": [{"about": "without the trend section", "args": {"updates": ""}}]
 }

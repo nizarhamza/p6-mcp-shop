@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - When an EPS ID was given, the projects table holds that EPS and the EPS below it; the EPS table still shows
   every EPS node.

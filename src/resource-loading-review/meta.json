@@ -7,7 +7,7 @@
     {"name": "period", "description": "Loading period: month or week", "default": "month"},
     {"name": "resource", "description": "Resource ID to review alone (empty: every resource)", "default": ""}
   ],
-  "min_app_version": "4.0.0",
+  "min_app_version": "4.2.0",
   "example_args": {"project": "DEMO-SS225"},
   "more_examples": [
     {"about": "one resource with a limit and no over-allocated period", "args": {"resource": "DM-PM"}},

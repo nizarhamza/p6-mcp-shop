@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - A flag is a question to raise, not proof of manipulation: copy the caveat of the result, and never call a
   change manipulation, fraud or an error. A change can be a correct revision.

@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - No tool of the app changes a calendar: the proposals are the fixed sentences of report.md, for the user to
   make in P6 (Enterprise, Calendars), then F9. Never offer to write a calendar, and never propose a date that

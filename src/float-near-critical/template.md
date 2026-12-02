@@ -13,5 +13,7 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - Do not show the bucket samples. The warnings are the fixed sentences of report.md only.

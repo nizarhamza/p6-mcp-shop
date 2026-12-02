@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - The caveat of the result is copied as it is, in the user's language: never present the percentiles as a
   forecast without it.

@@ -13,6 +13,8 @@ so do not read further pages.
 
 [rules]
 
+[word]
+
 For this skill:
 - The edit log lists the confirmed writes of this server only: changes made in P6 itself are not in it.
 - Copy the Change text of each row as returned; never total the changes per tool or per day from the rows.

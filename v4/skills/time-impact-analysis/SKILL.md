@@ -59,6 +59,13 @@ Write the report:
 7. Run reference/checks.md before answering. Report a failed cross-check, never hide it; say nothing about
    the checks that pass.
 
+Save as Word: after the report, ask once whether the user wants it as a Word document. On a yes, call
+p6_export_report with markdown = the report exactly as you wrote it (every heading, line and table, no figure
+changed), path = the .docx path the user gives (a remote client gives file_name instead and hands the user the
+download link), project = the Project ID the report is about (left out for a report on several projects), and
+prepared_by, revision, company, colors or template (a .docx or .dotx of the user's) only when the user gives
+them. The tool writes the file only, never the database.
+
 For this skill:
 - Build the fragnet edits from the fragnet the user gave: a JSON list of edit objects, in this order.
   1. One add_activity edit per new activity, with the keys op "add_activity", task_code (the new Activity

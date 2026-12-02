@@ -6,7 +6,7 @@
     {"name": "project", "description": "Project ID as shown in P6", "default": null},
     {"name": "since", "description": "Only the changes at or after this date (YYYY-MM-DD or YYYY-MM-DD HH:MM; empty: every change)", "default": ""}
   ],
-  "min_app_version": "4.0.0",
+  "min_app_version": "4.2.0",
   "example_args": {"project": "DEMO-SS225"},
   "more_examples": [{"about": "only the changes since a date", "args": {"since": "2026-10-27 09:15"}}],
   "golden_setup": "seed_edit_log"

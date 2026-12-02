@@ -60,9 +60,10 @@ def test_build_writes_versions_and_flags(root):
     assert res == {"written": [PILOT], "unchanged": [], "removed": ["weekly-update-review"]}
     meta = read_json(root, *catalog.SKILLS.split("/"), PILOT, "p6mcp.json")
     assert (meta["version"], meta["author"], meta["published_at"], meta["min_app_version"]) == \
-        (1, catalog.MAINTAINER, "2026-10-28T12:00:00Z", "4.0.0")
+        (1, catalog.MAINTAINER, "2026-10-28T12:00:00Z", "4.2.0")  # 4.2.0: its save as Word step
     assert [f["path"] for f in meta["files"]] == list(catalog.REF_FILES)
-    assert meta["tools"] == ["p6_group_summary", "p6_list_projects", "p6_resource_summary"]  # checks.md names one
+    assert meta["tools"] == ["p6_export_report", "p6_group_summary", "p6_list_projects",
+                             "p6_resource_summary"]  # checks.md names one, the save as Word step another
     assert meta["writes"] is False
     assert "[steps]" not in meta["template"]
     assert 'p6_resource_summary(project="{project}", limit=10)' in meta["template"]
@@ -71,8 +72,8 @@ def test_build_writes_versions_and_flags(root):
     index = {e["name"]: e for e in read_json(root, *shop.INDEX.split("/"))["skills"]}
     assert sorted(index) == ["float-watch", PILOT]
     assert index[PILOT]["core"] is True and "core" not in index["float-watch"]
-    errs = catalog.check(root)  # only the app version, while the MCP for Primavera P6 checkout is older than 4.0.0
-    assert all("needs MCP for Primavera P6 4.0.0" in e for e in errs) and (bool(errs) == (shop._version(__version__) < (4, 0, 0)))
+    errs = catalog.check(root)  # only the app version, while the MCP for Primavera P6 checkout is older than 4.2.0
+    assert all("needs MCP for Primavera P6 4.2.0" in e for e in errs) and (bool(errs) == (shop._version(__version__) < (4, 2, 0)))
 
     before = snapshot(root)
     res = catalog.build(root, now="2026-10-29T08:00:00Z")  # nothing changed: nothing rewritten
