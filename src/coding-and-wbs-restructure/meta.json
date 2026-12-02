@@ -1,0 +1,16 @@
+{
+  "name": "coding-and-wbs-restructure",
+  "title": "Coding and WBS restructure",
+  "description": "Assign an activity code value to, and/or move to another WBS node, every activity of a P6 project that a rule selects (the filters of p6_query_activities: name, Activity ID prefix, WBS name, status, float, dates, codes, UDFs), with Activity IDs to leave out: dry runs with the activities matched and the plan, applied only on the user's explicit yes, then F9 in P6 for the moves. Use when the user asks to code, recode or move a group of activities, or to restructure the WBS or the activity codes of a schedule.",
+  "args": [
+    {"name": "project", "description": "Project ID as shown in P6", "default": null},
+    {"name": "filter", "description": "The rule that selects the activities: the filters of p6_query_activities (name_contains, code_prefix, wbs_name_contains, status, max_total_float_days, start_after, finish_before, code_type with code_value, udf_filter), all to hold", "default": null, "builds": "the activity filter"},
+    {"name": "exclude", "description": "Activity IDs the rule selects that must not change, separated by commas (empty: none)", "default": ""},
+    {"name": "code_type", "description": "Activity code type to assign (empty: no code change)", "default": ""},
+    {"name": "code_value", "description": "Code value of that type to assign (its short name or its name)", "default": ""},
+    {"name": "wbs", "description": "WBS node to move the activities to, as p6_list_wbs shows its code (empty: no move)", "default": ""}
+  ],
+  "min_app_version": "4.1.0",
+  "example_args": {"project": "DEMO-SS225", "filter": {"wbs_name_contains": "Pre-commissioning"}, "exclude": "COM-PRE-1000", "code_type": "Phase", "code_value": "TC", "wbs": "DEMO-SS225.COM"},
+  "golden_setup": "activity_codes"
+}

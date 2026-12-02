@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  P6MCP_REF: v4.0.0  # MCP for Primavera P6 release whose rules check the skills (and whose catalog paths it writes)
+  P6MCP_REF: v4.1.0  # MCP for Primavera P6 release whose rules check the skills (and whose catalog paths it writes)
 
 jobs:
   publish:

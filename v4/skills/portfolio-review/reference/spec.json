@@ -1,0 +1,57 @@
+{
+  "spec": 1,
+  "steps": [
+    {"id": "pf", "tool": "p6_portfolio", "args": {"eps": "{eps}", "sort": "finish_variance", "dcma": true, "limit": 25},
+     "why": "one row per project of the EPS and the EPS below it (baselines and templates left out), latest against its baseline first, with the DCMA grade, and the totals of every project"}
+  ],
+  "slots": {
+    "projects": {"step": "pf", "path": "totals.projects", "format": "int", "unit": "count", "meaning": "projects of the EPS and the EPS below it, baselines and template projects left out"},
+    "late_vs_baseline": {"step": "pf", "path": "totals.late_vs_baseline", "format": "int", "unit": "count", "meaning": "projects whose scheduled finish is later than their baseline's finish"},
+    "no_baseline": {"step": "pf", "path": "totals.no_baseline", "format": "int", "unit": "count", "meaning": "projects without a project baseline (no finish variance, no SPI)"},
+    "late_vs_must_finish": {"step": "pf", "path": "totals.late_vs_must_finish", "format": "int", "unit": "count", "meaning": "projects whose scheduled finish is later than their must finish by date"},
+    "negative_float": {"step": "pf", "path": "totals.negative_float", "format": "int", "unit": "count", "meaning": "projects with at least one open activity of negative total float"},
+    "behind_spi": {"step": "pf", "path": "totals.behind_spi", "format": "int", "unit": "count", "meaning": "projects whose SPI (units) is below 1"},
+    "cpi_below_1": {"step": "pf", "path": "totals.cpi_below_1", "format": "int", "unit": "count", "meaning": "projects whose CPI is below 1"},
+    "stale": {"step": "pf", "path": "totals.stale", "format": "int", "unit": "count", "meaning": "projects changed by this server after their last F9 (dates and float out of date)"},
+    "links_in": {"step": "pf", "path": "totals.links_in", "format": "int", "unit": "count", "meaning": "relationships from projects outside the list into it"},
+    "links_out": {"step": "pf", "path": "totals.links_out", "format": "int", "unit": "count", "meaning": "relationships from the list to projects outside it"},
+    "worst_project": {"step": "pf", "path": "totals.worst_finish_variance.project", "format": "text", "none": "none", "meaning": "project whose finish is the latest against its baseline"},
+    "worst_wd": {"step": "pf", "path": "totals.worst_finish_variance.finish_variance_wd", "format": "n1", "unit": "wd proj", "meaning": "its finish variance: scheduled finish minus the baseline's, working days of its project calendar (positive = later)"},
+    "lowest_project": {"step": "pf", "path": "totals.lowest_float.project", "format": "text", "none": "none", "meaning": "project with the lowest total float"},
+    "lowest_float": {"step": "pf", "path": "totals.lowest_float.min_float_d", "format": "n1", "unit": "d", "meaning": "its lowest total float of an open activity, days of each activity's calendar"}
+  },
+  "tables": {
+    "projects": {
+      "step": "pf", "rows": "rows", "cap": 25, "noun": "projects", "empty": "No project in this EPS.",
+      "meaning": "One row per project, latest finish against its baseline first (projects without a baseline last).",
+      "columns": [
+        {"key": "project", "head": "Project", "path": ["project", "name"], "format": "id_name"},
+        {"key": "data_date", "head": "Data date", "path": "data_date", "format": "date"},
+        {"key": "finish", "head": "Finish", "path": "finish", "format": "date"},
+        {"key": "bl_finish", "head": "Baseline finish", "path": "baseline_finish", "format": "date"},
+        {"key": "variance", "head": "Variance (wd proj)", "path": "finish_variance_wd", "format": "n1", "unit": "wd proj"},
+        {"key": "vs_must", "head": "Vs must finish (wd proj)", "path": "finish_vs_must_finish_wd", "format": "n1", "unit": "wd proj"},
+        {"key": "min_float", "head": "Lowest float (d)", "path": "min_float_d", "format": "n1", "unit": "d"},
+        {"key": "neg", "head": "Negative float", "path": "negative_float", "format": "int", "unit": "count"},
+        {"key": "critical", "head": "Critical", "path": "critical", "format": "int", "unit": "count"},
+        {"key": "pct", "head": "% complete", "path": "pct_complete", "format": "pct1", "unit": "%"},
+        {"key": "basis", "head": "Basis", "path": "pct_basis", "format": "text"},
+        {"key": "spi", "head": "SPI", "path": "spi", "format": "n2"},
+        {"key": "cpi", "head": "CPI", "path": "cpi", "format": "n2"},
+        {"key": "stale", "head": "Changed after F9", "path": "stale", "format": "flag"},
+        {"key": "grade", "head": "DCMA grade", "path": "dcma.grade", "format": "text"},
+        {"key": "failed", "head": "DCMA checks failed", "path": "dcma.failed", "format": "list", "none": "none"}
+      ]
+    },
+    "notes": {
+      "step": "pf", "rows": "notes", "cap": 10, "noun": "notes", "empty": "No note.",
+      "meaning": "The tool's notes on the portfolio (projects without a baseline, links to other projects).",
+      "columns": [
+        {"key": "note", "head": "Note", "path": "", "format": "text"}
+      ]
+    }
+  },
+  "checks": [
+    {"equal": ["pf.total", "pf.totals.projects"], "text": "the number of projects listed and the totals' count"}
+  ]
+}

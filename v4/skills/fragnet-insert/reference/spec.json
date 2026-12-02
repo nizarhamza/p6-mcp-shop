@@ -1,0 +1,44 @@
+{
+  "spec": 1,
+  "steps": [
+    {"id": "wi", "tool": "p6_schedule_whatif", "args": {"project": "{project}", "edits": "{fragnet}", "limit": 10}, "why": "the fragnet in memory: its dates, the delay to the project finish, the engine's trust, and the fragnet as the items to write (fragnet.insert_items)"},
+    {"id": "add", "tool": "p6_add_activities", "args": {"project": "{project}", "items": "{=wi.fragnet.insert_items}"}, "optional": true, "why": "dry run of the new activities with their relationships (nothing is written)"}
+  ],
+  "slots": {
+    "data_date": {"step": "wi", "path": "schedule_state.data_date", "format": "date", "meaning": "data date of the project"},
+    "last_f9": {"step": "wi", "path": "schedule_state.last_schedule_date", "format": "datetime", "meaning": "last schedule run (F9)"},
+    "stale": {"step": "wi", "path": "schedule_state.stale", "format": "flag", "meaning": "changed by this server after its last F9"},
+    "match_rate": {"step": "wi", "path": "engine.match_rate", "format": "n2", "meaning": "share of open activities on which this server's CPM engine matches the last F9"},
+    "engine_trusted": {"step": "wi", "path": "engine.trusted", "format": "flag", "meaning": "engine trusted (match rate 0.99 or more): the delays below can be relied on"},
+    "finish_before": {"step": "wi", "path": "fragnet.impact.project_finish.before", "format": "date", "meaning": "project finish before the fragnet (the last F9)"},
+    "finish_after": {"step": "wi", "path": "fragnet.impact.project_finish.after", "format": "date", "meaning": "project finish with the fragnet (engine, in memory)"},
+    "finish_delay_cd": {"step": "wi", "path": "fragnet.impact.project_finish.delay_cd", "format": "n1", "unit": "cd", "meaning": "delay of the project finish, calendar days"},
+    "finish_delay_wd": {"step": "wi", "path": "fragnet.impact.project_finish.delay_wd", "format": "n1", "unit": "wd proj", "meaning": "delay of the project finish, working days of the project calendar"},
+    "drives_finish": {"step": "wi", "path": "fragnet.driving_path.drives_finish", "format": "flag", "meaning": "the fragnet drives the project finish"},
+    "add_error": {"step": "add", "path": "error", "format": "text", "meaning": "why the dry run did not run (no fragnet activity)"},
+    "add_refuse": {"step": "add", "path": "would_refuse", "format": "flag", "meaning": "writing the fragnet would be refused"},
+    "add_data_date": {"step": "add", "path": "data_date", "format": "date", "meaning": "data date the new activities' dates sit at until F9"}
+  },
+  "tables": {
+    "fragnet": {"step": "wi", "rows": "fragnet.activities", "cap": 20, "noun": "fragnet activities", "empty": "No fragnet activity.", "meaning": "The fragnet activities with the engine's dates and float (in memory).", "columns": [
+      {"key": "activity", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+      {"key": "type", "head": "Type", "path": "task_type", "format": "text"},
+      {"key": "dur", "head": "Duration (d)", "path": "original_d", "format": "n1", "unit": "d"},
+      {"key": "wbs", "head": "WBS", "path": "wbs_code", "format": "text"},
+      {"key": "es", "head": "Early start", "path": "early_start", "format": "date"},
+      {"key": "ef", "head": "Early finish", "path": "early_finish", "format": "date"},
+      {"key": "tf", "head": "Total float (d)", "path": "total_float_d", "format": "n1", "unit": "d"},
+      {"key": "preds", "head": "Predecessors", "path": "predecessors", "format": "list", "none": "none"},
+      {"key": "succs", "head": "Successors", "path": "successors", "format": "list", "none": "none"}
+    ]},
+    "add_plan": {"step": "add", "rows": "would_do", "cap": 40, "noun": "plan lines", "empty": "Nothing to write.", "meaning": "The plan of the dry run: its first line, then one line per new activity and per relationship.", "columns": [
+      {"key": "line", "head": "To write", "path": "", "format": "text"}
+    ]},
+    "add_reasons": {"step": "add", "rows": "refuse_reasons", "cap": 10, "noun": "reasons", "empty": "No reason to refuse.", "meaning": "Why writing the fragnet would be refused.", "columns": [
+      {"key": "reason", "head": "Reason", "path": "", "format": "text"}
+    ]}
+  },
+  "checks": [
+    {"equal": ["wi.schedule_state.data_date", "add.data_date"], "text": "the new activities sit at the data date of the analysed schedule"}
+  ]
+}

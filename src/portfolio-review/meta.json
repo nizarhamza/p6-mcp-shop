@@ -1,0 +1,10 @@
+{
+  "name": "portfolio-review",
+  "title": "Portfolio review",
+  "description": "Portfolio review of an EPS of P6 projects at a glance: one row per project with its finish against the baseline and the must finish date, lowest float, negative float and critical counts, % complete, SPI, CPI, whether it changed after its last F9 and its DCMA grade, worst project first, with the portfolio totals and the follow-up each finding calls for (read only). Use when the user asks how the projects of an EPS or of the portfolio are doing, which project is the latest or the most at risk, or for a portfolio or program report.",
+  "args": [
+    {"name": "eps", "description": "EPS ID whose projects to review, with the EPS below it", "default": null}
+  ],
+  "min_app_version": "4.0.0",
+  "example_args": {"eps": "EPS-DEMO"}
+}
