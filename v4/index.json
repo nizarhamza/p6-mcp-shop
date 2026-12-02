@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-01T08:25:33Z",
+  "generated_at": "2026-12-02T08:28:42Z",
   "skills": [
     {
       "schema": 1,
@@ -63,6 +63,26 @@
       "version": 2,
       "published_at": "2026-12-01T08:25:33Z",
       "sha256": "ce4adf213bec37e132acca0c06e8d90fcedb68ec14b27fa721b5235a7a73172a"
+    },
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
+      "name": "coding-and-wbs-restructure",
+      "title": "Coding and WBS restructure",
+      "description": "Assign an activity code value to, and/or move to another WBS node, every activity of a P6 project that a rule selects (the filters of p6_query_activities: name, Activity ID prefix, WBS name, status, float, dates, codes, UDFs), with Activity IDs to leave out: dry runs with the activities matched and the plan, applied only on the user's explicit yes, then F9 in P6 for the moves. Use when the user asks to code, recode or move a group of activities, or to restructure the WBS or the activity codes of a schedule.",
+      "tools": [
+        "p6_list_wbs",
+        "p6_move_activities",
+        "p6_query_activities",
+        "p6_update_activity_codes"
+      ],
+      "writes": true,
+      "min_app_version": "4.1.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-12-02T08:28:42Z",
+      "sha256": "5b237b99760ed785030f6058e5e5166d1516b75267770cb6527275f8db7ac890"
     },
     {
       "schema": 1,
@@ -146,6 +166,24 @@
       "published_at": "2026-12-01T08:25:33Z",
       "core": true,
       "sha256": "16a670db64555a885477c346a75fca6d86e19d3b6f28eb62f69208e3fdc4db9a"
+    },
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
+      "name": "fragnet-insert",
+      "title": "Fragnet insert",
+      "description": "Write an approved fragnet (the new activities and links of a time impact analysis) into a P6 project: the what-if of the fragnet first (its dates, the delay to the project finish, the engine's trust), then a dry run of the new activities with their relationships, applied only on the user's explicit yes, then F9 in P6. Use when the user asks to insert, add or write an approved fragnet, a change order or a delay event into the schedule.",
+      "tools": [
+        "p6_add_activities",
+        "p6_schedule_whatif"
+      ],
+      "writes": true,
+      "min_app_version": "4.1.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-12-02T08:28:42Z",
+      "sha256": "e9c8421e556c0b34dd5676e20dec88e9fa41f813688d8ec187acd3042808d0ad"
     },
     {
       "schema": 1,
@@ -264,6 +302,23 @@
       "version": 1,
       "published_at": "2026-12-01T08:25:33Z",
       "sha256": "f6081d7dbf40ec16199573ec7383d4a132f5286c8dd479c9385ef032d14e9773"
+    },
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
+      "name": "portfolio-review",
+      "title": "Portfolio review",
+      "description": "Portfolio review of an EPS of P6 projects at a glance: one row per project with its finish against the baseline and the must finish date, lowest float, negative float and critical counts, % complete, SPI, CPI, whether it changed after its last F9 and its DCMA grade, worst project first, with the portfolio totals and the follow-up each finding calls for (read only). Use when the user asks how the projects of an EPS or of the portfolio are doing, which project is the latest or the most at risk, or for a portfolio or program report.",
+      "tools": [
+        "p6_portfolio"
+      ],
+      "writes": false,
+      "min_app_version": "4.0.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-12-02T08:28:42Z",
+      "sha256": "1e85c955654efcf3b501d21f2a3463a997f7e197567d7c7244d73babf0b2059c"
     },
     {
       "schema": 1,

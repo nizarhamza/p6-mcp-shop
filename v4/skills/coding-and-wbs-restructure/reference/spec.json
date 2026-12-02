@@ -1,0 +1,37 @@
+{
+  "spec": 1,
+  "steps": [
+    {"id": "codes", "tool": "p6_update_activity_codes", "args": {"project": "{project}", "where": "{filter}", "exclude": ["{exclude}"], "set": {"code_type": "{code_type}", "code_value": "{code_value}"}}, "when": "code_type", "optional": true, "why": "dry run of the code value on every activity the rule selects (nothing is written)"},
+    {"id": "move", "tool": "p6_move_activities", "args": {"project": "{project}", "where": "{filter}", "exclude": ["{exclude}"], "set": {"wbs": "{wbs}"}}, "when": "wbs", "optional": true, "why": "dry run of the move of every activity the rule selects to that WBS node (nothing is written)"}
+  ],
+  "slots": {
+    "codes_error": {"step": "codes", "path": "error", "format": "text", "meaning": "why the code dry run did not run (no code type given, no activity matched, more than 500)"},
+    "codes_matched": {"step": "codes", "path": "filter.matched", "format": "int", "unit": "count", "meaning": "activities the rule selects"},
+    "codes_excluded": {"step": "codes", "path": "filter.excluded", "format": "int", "unit": "count", "meaning": "of them, left out by exclude"},
+    "codes_to_change": {"step": "codes", "path": "filter.to_change", "format": "int", "unit": "count", "meaning": "activities the code dry run covers"},
+    "codes_refuse": {"step": "codes", "path": "would_refuse", "format": "flag", "meaning": "applying the code dry run would be refused"},
+    "move_error": {"step": "move", "path": "error", "format": "text", "meaning": "why the move dry run did not run (no WBS given, no activity matched, more than 500)"},
+    "move_to_change": {"step": "move", "path": "filter.to_change", "format": "int", "unit": "count", "meaning": "activities the move dry run covers"},
+    "move_refuse": {"step": "move", "path": "would_refuse", "format": "flag", "meaning": "applying the move dry run would be refused"}
+  },
+  "tables": {
+    "sample": {"step": "codes", "rows": "filter.sample", "cap": 20, "noun": "activities", "empty": "No activity selected.", "meaning": "The first activities the rule selects (Activity ID - name), exclude left out.", "columns": [
+      {"key": "activity", "head": "Activity", "path": "", "format": "text"}
+    ]},
+    "codes_plan": {"step": "codes", "rows": "would_do", "cap": 40, "noun": "plan lines", "empty": "No code change.", "meaning": "The plan of the code dry run: its first line, then one line per activity.", "columns": [
+      {"key": "line", "head": "Code change", "path": "", "format": "text"}
+    ]},
+    "codes_reasons": {"step": "codes", "rows": "refuse_reasons", "cap": 10, "noun": "reasons", "empty": "No reason to refuse.", "meaning": "Why applying the code dry run would be refused.", "columns": [
+      {"key": "reason", "head": "Reason", "path": "", "format": "text"}
+    ]},
+    "move_plan": {"step": "move", "rows": "would_do", "cap": 40, "noun": "plan lines", "empty": "No move.", "meaning": "The plan of the move dry run: its first line, then one line per activity.", "columns": [
+      {"key": "line", "head": "Move", "path": "", "format": "text"}
+    ]},
+    "move_reasons": {"step": "move", "rows": "refuse_reasons", "cap": 10, "noun": "reasons", "empty": "No reason to refuse.", "meaning": "Why applying the move dry run would be refused.", "columns": [
+      {"key": "reason", "head": "Reason", "path": "", "format": "text"}
+    ]}
+  },
+  "checks": [
+    {"equal": ["codes.filter.to_change", "move.filter.to_change"], "text": "both dry runs cover the same activities"}
+  ]
+}

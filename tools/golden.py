@@ -1002,6 +1002,30 @@ def _setup_open_finish() -> None:
         con.close()
 
 
+# A global activity code type of the demo for the coding-and-wbs-restructure skill (make_demo has none)
+CODE_TYPE = (900, "Phase", "AS_Global")
+CODE_VALUES = ((901, "ENG", "Engineering"), (902, "BLD", "Building"), (903, "TC", "Testing and commissioning"))
+
+
+def _setup_activity_codes() -> None:
+    """A global activity code type Phase with three values (ENG, BLD, TC) in the demo, none assigned yet: the
+    coding-and-wbs-restructure skill assigns one. The database is changed: a copy is kept and the next
+    reset_outputs puts it back."""
+    d = demo()
+    shutil.copyfile(d["db"], d["db"] + ".orig")
+    d["db_changed"] = True
+    con = sqlite3.connect(d["db"])
+    try:
+        con.execute("INSERT INTO ACTVTYPE (actv_code_type_id, seq_num, actv_code_type, proj_id, actv_code_type_scope) "
+                    "VALUES (?, 1, ?, NULL, ?)", CODE_TYPE)
+        for i, (cid, short, name) in enumerate(CODE_VALUES):
+            con.execute("INSERT INTO ACTVCODE (actv_code_id, parent_actv_code_id, actv_code_type_id, actv_code_name, "
+                        "short_name, seq_num) VALUES (?, NULL, ?, ?, ?, ?)", (cid, CODE_TYPE[0], name, short, i + 1))
+        con.commit()
+    finally:
+        con.close()
+
+
 def _setup_previous_audit() -> None:
     """An earlier health check of DEMO-SS225 saved as a snapshot (a full p6_health_check run): the audit then
     compares with it (p6_health_check compare_with="previous"). reset_outputs removes it before the next run."""
@@ -1011,7 +1035,7 @@ def _setup_previous_audit() -> None:
 # meta.json "golden_setup": what the demo needs before that skill's golden runs (only for that skill: the next
 # run's reset_outputs puts the demo back as build_db left it)
 SETUPS = {"seed_edit_log": _setup_seed_edit_log, "open_finish": _setup_open_finish,
-          "previous_audit": _setup_previous_audit}
+          "previous_audit": _setup_previous_audit, "activity_codes": _setup_activity_codes}
 
 
 def reset_outputs() -> None:

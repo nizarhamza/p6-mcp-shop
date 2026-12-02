@@ -92,7 +92,11 @@ A skill of `src/` whose name is not in `core.json` is built, tested and publishe
 shop skill: the app lists it on the Skill shop page and the user installs it (no `"core": true` in
 `index.json`, not bundled). Since 3.8.0 of the catalog: activity-logic-trace and lookahead-export; since the
 pin to app 3.8.0: calendar-review and edit-audit-trail; since the 4.0 catalog: schedule-fix-apply (writes: the
-dangling and redundant link fixes as two dry runs, applied on the user's yes) and monthly-progress-report.
+dangling and redundant link fixes as two dry runs, applied on the user's yes) and monthly-progress-report;
+since the pin to app 4.1.0: fragnet-insert (writes: an approved fragnet through p6_add_activities, the items
+being p6_schedule_whatif's fragnet.insert_items), coding-and-wbs-restructure (writes: a code value and a WBS move
+on the activities a rule selects, where= of the batch tools; golden setup activity_codes seeds a global code type
+Phase in the demo) and portfolio-review (p6_portfolio).
 
 The version goes up by one only when the published content changes; a build with nothing new rewrites
 nothing, so `git status` stays clean (the check workflow fails otherwise). Built-in entries of older
