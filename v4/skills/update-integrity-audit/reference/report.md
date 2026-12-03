@@ -10,7 +10,7 @@ Warning: this update was changed after its last F9. Its dates and float are out 
 
 ## Flags
 
-{raised} of the 11 flags have a count. Each table below shows at most 10 rows of its flag.
+{raised} of the 13 flags have a count. Each table below shows at most 10 rows of its flag.
 
 [table: summary]
 
@@ -68,10 +68,22 @@ Previous update {must_before}, this update {must_after}: moved by {must_wd} work
 [table: t_cal]
 
 [end if]
+[if: n_cstr]
+### Constraints added, removed or changed ({n_cstr})
+
+[table: t_cstr]
+
+[end if]
 [if: n_del]
 ### Activities deleted while in progress or critical ({n_del})
 
 [table: t_del]
+
+[end if]
+[if: n_added]
+### New activities already started ({n_added})
+
+[table: t_added]
 
 [end if]
 [if: n_dd]
@@ -120,8 +132,14 @@ No flag was raised: there is no question to raise from this comparison.
 [if: n_cal]
 - Calendars: why were these calendars or calendar assignments changed? Are the new working times and holidays agreed?
 [end if]
+[if: n_cstr]
+- Constraints: why were these constraints added, removed or changed? Which contract date or site condition does each one stand for?
+[end if]
 [if: n_del]
 - Deleted activities: why were activities that were in progress or critical deleted? Was their scope completed, moved or removed?
+[end if]
+[if: n_added]
+- New activities already started: why do these activities appear only now, with an actual start? For the ones started before the previous data date, why did the previous update not show them?
 [end if]
 [if: cal_found]
 - Calendar check (findings: {cal_found}): are the holidays, work weeks and hours per day of these calendars agreed, and do they match how the work is done?

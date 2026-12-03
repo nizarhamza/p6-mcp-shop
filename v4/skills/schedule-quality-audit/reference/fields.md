@@ -19,7 +19,6 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 - int: the whole number, a comma between thousands: 1,227
 - date: the first 10 characters: YYYY-MM-DD
 - datetime: the first 16 characters: YYYY-MM-DD HH:MM
-- n0: the number as written in the result rounded to a whole number, halves away from zero, a comma between thousands: 12,345
 - n1: the same to 1 decimal: 12,345.6 (-104274.95 gives -104,275.0)
 - n2: the same to 2 decimals: 12,345.67
 - pct1: the same to 1 decimal, then %: 49.7%
@@ -163,7 +162,7 @@ No rows: write 'No weighted check.' instead of the table (nothing when the call 
 
 Open activities per float range.
 
-Rows: fa.buckets, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: fa.buckets, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 float ranges are shown.
 No rows: write 'No open activity.' instead of the table (nothing when the call failed).
 

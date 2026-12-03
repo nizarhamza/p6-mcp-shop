@@ -14,7 +14,8 @@ from oracles.milestone_tracker import TOL_H, calendars, dt, network, text
 
 FLAGS = ("open_end_to_finish", "negative_float_cleared_by_constraint", "must_finish_moved", "actuals_changed",
          "duration_cut", "links_removed_on_critical", "rel_type_or_lag_changed", "schedule_options_changed",
-         "calendars_changed", "deleted_in_progress_or_critical", "data_date")
+         "calendars_changed", "constraints_changed", "deleted_in_progress_or_critical", "added_in_progress",
+         "data_date")
 TF_TOL = 0.05  # hours
 NEAR_D = 10.0  # near_critical_days of the call (the tool's default)
 REL = {"PR_FS": "FS", "PR_SS": "SS", "PR_FF": "FF", "PR_SF": "SF"}
@@ -207,6 +208,19 @@ def flags(o) -> dict:
                 "i": (nm, None), "b": f"{len(cb.exc)} exceptions", "a": f"{len(ca.exc)} exceptions",
                 "d": Contains(*([f"{len(added)} added or changed"] if added else []),
                               *([f"{len(removed)} removed"] if removed else []), *(d.isoformat() for d in added[:5]))})
+    def ctxt(x):
+        one = lambda ty, d: "none" if not ty else f"{CSTR[ty]} {d}" if d else CSTR[ty]  # noqa: E731
+        return one(x["cstr_type"], x["cstr_date"]) + (
+            f"; secondary {one(x['cstr_type2'], x['cstr_date2'])}" if x["cstr_type2"] else "")
+    tfd = lambda x: None if x["total_float_hr_cnt"] is None else round(float(x["total_float_hr_cnt"]) / x["hpd"], 2)  # noqa: E731
+    for c in sorted(a_):
+        a, b = a_[c], b_.get(c)
+        has = lambda x: bool(x["cstr_type"] or x["cstr_type2"])  # noqa: E731
+        if summ(a) or not a["op"] or (cst(a) == cst(b) if b is not None else not has(a)):
+            continue
+        change = "new_activity" if b is None else "added" if not has(b) else "removed" if not has(a) else "changed"
+        out["constraints_changed"].append({"act": (c, a["task_name"]), "c": change, "b": None if b is None else ctxt(b),
+                                           "a": ctxt(a), "tf0": None if b is None else tfd(b), "tf1": tfd(a)})
     for c in sorted(set(b_) - set(a_)):
         b = b_[c]
         if not summ(b) and (b["status_code"] == "TK_Active" or b["crit"]):
@@ -214,6 +228,14 @@ def flags(o) -> dict:
                 "act": (c, b["task_name"]), "st": b["status_code"],
                 "tf": None if b["total_float_hr_cnt"] is None else round(float(b["total_float_hr_cnt"]) / b["hpd"], 2),
                 "c": b["crit"]})
+    dd_b = dt(B["prj"]["last_recalc_date"])
+    for c in sorted(set(a_) - set(b_)):
+        a = a_[c]
+        if summ(a) or not a["act_start_date"]:
+            continue
+        out["added_in_progress"].append({"act": (c, a["task_name"]), "as": text(dt(a["act_start_date"])),
+                                         "af": text(dt(a["act_end_date"])) if a["act_end_date"] else None,
+                                         "early": bool(dd_b and dt(a["act_start_date"]) < dd_b), "c": a["crit"]})
     if not (A["prj"]["last_recalc_date"] and B["prj"]["last_recalc_date"]
             and dt(A["prj"]["last_recalc_date"]) > dt(B["prj"]["last_recalc_date"])):
         out["data_date"].append({})
@@ -281,7 +303,9 @@ SLOTS = {
     "n_rel": _count("rel_type_or_lag_changed"),
     "n_opt": _count("schedule_options_changed"),
     "n_cal": _count("calendars_changed"),
+    "n_cstr": _count("constraints_changed"),
     "n_del": _count("deleted_in_progress_or_critical"),
+    "n_added": _count("added_in_progress"),
     "n_dd": _count("data_date"),
     "must_before": lambda o: flags(o)["B"]["prj"]["plan_end_date"],
     "must_after": lambda o: flags(o)["A"]["prj"]["plan_end_date"],
@@ -298,7 +322,9 @@ TABLES = {
     "t_rel": _rows("rel_type_or_lag_changed", ("p", "s", "c", "b", "a")),
     "t_opt": _rows("schedule_options_changed", ("o", "b", "a")),
     "t_cal": _rows("calendars_changed", ("i", "b", "a", "d")),
+    "t_cstr": _rows("constraints_changed", ("act", "c", "b", "a", "tf0", "tf1")),
     "t_del": _rows("deleted_in_progress_or_critical", ("act", "st", "tf", "c")),
+    "t_added": _rows("added_in_progress", ("act", "as", "af", "early", "c")),
 }
 
 # the calendar section (p6_calendar_check), shared with the other audit skill

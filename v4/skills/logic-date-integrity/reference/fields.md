@@ -13,13 +13,9 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 - int: the whole number, a comma between thousands: 1,227
 - date: the first 10 characters: YYYY-MM-DD
 - datetime: the first 16 characters: YYYY-MM-DD HH:MM
-- n0: the number as written in the result rounded to a whole number, halves away from zero, a comma between thousands: 12,345
-- n1: the same to 1 decimal: 12,345.6 (-104274.95 gives -104,275.0)
 - n2: the same to 2 decimals: 12,345.67
-- pct1: the same to 1 decimal, then %: 49.7%
 - flag: yes for true, no for false
 - id_name: the two fields joined: ID - Name (the ID alone when the name is null, the none text when the ID is null)
-- list: the items of the list in their order, joined by a comma and a space: in_progress, finishing
 - A null value is written as the slot's or column's none text (n/a unless stated).
 - [if: slot] is true for true, a number other than 0, a text or list that is not empty.
 
@@ -71,7 +67,7 @@ No rows: write 'No activity differs: every stored date follows from the logic.' 
 
 Options stored in the database, as P6 names them.
 
-Rows: so.options, in the order returned, at most 40 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: so.options, in the order returned, at most 40.
 When the list holds more than 40 items, add the line: Only the first 40 options are shown.
 No rows: write 'No schedule option is stored for this project.' instead of the table (nothing when the call failed).
 

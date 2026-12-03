@@ -12,8 +12,6 @@ Leave out an argument whose value is empty (eps, updates).
 - text: the value as returned
 - int: the whole number, a comma between thousands: 1,227
 - date: the first 10 characters: YYYY-MM-DD
-- datetime: the first 16 characters: YYYY-MM-DD HH:MM
-- n0: the number as written in the result rounded to a whole number, halves away from zero, a comma between thousands: 12,345
 - n1: the same to 1 decimal: 12,345.6 (-104274.95 gives -104,275.0)
 - n2: the same to 2 decimals: 12,345.67
 - pct1: the same to 1 decimal, then %: 49.7%
@@ -133,7 +131,7 @@ No rows: write 'No update.' instead of the table (nothing when the call failed).
 
 Milestones followed, by date in the latest update.
 
-Rows: t.milestones, in the order returned, at most 20 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: t.milestones, in the order returned, at most 20.
 When the list holds more than 20 items, add the line: Only the first 20 milestones are shown.
 No rows: write 'No milestone is followed.' instead of the table (nothing when the call failed).
 
@@ -147,7 +145,7 @@ No rows: write 'No milestone is followed.' instead of the table (nothing when th
 
 The milestones followed in the latest update shown (same order as the milestones table): date (actual else forecast), slip since the previous update and variance since the first, in working days of the milestone's calendar.
 
-Rows: t.rows.-1.milestones, in the order returned, at most 20 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: t.rows.-1.milestones, in the order returned, at most 20.
 When the list holds more than 20 items, add the line: Only the first 20 milestones are shown.
 No rows: write 'No milestone is followed.' instead of the table (nothing when the call failed).
 
@@ -162,7 +160,7 @@ No rows: write 'No milestone is followed.' instead of the table (nothing when th
 
 ## Table notes
 
-Rows: t.notes, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: t.notes, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 notes are shown.
 No rows: write 'No note.' instead of the table (nothing when the call failed).
 

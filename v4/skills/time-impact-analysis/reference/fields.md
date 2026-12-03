@@ -14,10 +14,8 @@ Leave out an argument whose value is empty (milestones).
 - int: the whole number, a comma between thousands: 1,227
 - date: the first 10 characters: YYYY-MM-DD
 - datetime: the first 16 characters: YYYY-MM-DD HH:MM
-- n0: the number as written in the result rounded to a whole number, halves away from zero, a comma between thousands: 12,345
 - n1: the same to 1 decimal: 12,345.6 (-104274.95 gives -104,275.0)
 - n2: the same to 2 decimals: 12,345.67
-- pct1: the same to 1 decimal, then %: 49.7%
 - flag: yes for true, no for false
 - id_name: the two fields joined: ID - Name (the ID alone when the name is null, the none text when the ID is null)
 - list: the items of the list in their order, joined by a comma and a space: in_progress, finishing
@@ -73,7 +71,7 @@ Leave out an argument whose value is empty (milestones).
 
 The fragnet as the engine applied it, in order.
 
-Rows: wi.edits, in the order returned, at most 40 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: wi.edits, in the order returned, at most 40.
 When the list holds more than 40 items, add the line: Only the first 40 edits are shown.
 No rows: write 'No edit.' instead of the table (nothing when the call failed).
 
@@ -85,7 +83,7 @@ No rows: write 'No edit.' instead of the table (nothing when the call failed).
 
 The fragnet activities with the engine's dates and float.
 
-Rows: wi.fragnet.activities, in the order returned, at most 20 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: wi.fragnet.activities, in the order returned, at most 20.
 When the list holds more than 20 items, add the line: Only the first 20 fragnet activities are shown.
 No rows: write 'No fragnet activity.' instead of the table (nothing when the call failed).
 
@@ -107,7 +105,7 @@ No rows: write 'No fragnet activity.' instead of the table (nothing when the cal
 
 Milestones before and after the fragnet, most delayed first.
 
-Rows: wi.fragnet.impact.milestones, in the order returned, at most 15 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: wi.fragnet.impact.milestones, in the order returned, at most 15.
 When the list holds more than 15 items, add the line: Only the first 15 milestones are shown.
 No rows: write 'No open milestone to compare.' instead of the table (nothing when the call failed).
 
@@ -123,7 +121,7 @@ No rows: write 'No open milestone to compare.' instead of the table (nothing whe
 
 From the fragnet to the project finish, in network order.
 
-Rows: wi.fragnet.driving_path.rows, in the order returned, at most 30 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: wi.fragnet.driving_path.rows, in the order returned, at most 30.
 When the list holds more than 30 items, add the line: Only the first 30 activities of the driving path are shown.
 No rows: write 'No fragnet activity drives the project finish.' instead of the table (nothing when the call failed).
 
@@ -141,7 +139,7 @@ No rows: write 'No fragnet activity drives the project finish.' instead of the t
 
 Existing open activities that become critical.
 
-Rows: wi.float_change.became_critical_rows, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: wi.float_change.became_critical_rows, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 activities are shown.
 No rows: write 'No existing activity becomes critical.' instead of the table (nothing when the call failed).
 
@@ -172,7 +170,7 @@ No rows: write 'No existing activity moves.' instead of the table (nothing when 
 
 Activities left without a predecessor or a successor.
 
-Rows: wi.assumptions.open_ends, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: wi.assumptions.open_ends, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 open ends are shown.
 No rows: write 'No open end: every fragnet activity has a predecessor and a successor.' instead of the table (nothing when the call failed).
 

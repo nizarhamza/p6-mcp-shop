@@ -22,7 +22,9 @@
 "n_rel": {"step": "ui", "path": "summary.rel_type_or_lag_changed", "format": "int", "unit": "count", "meaning": "flag count"},
 "n_opt": {"step": "ui", "path": "summary.schedule_options_changed", "format": "int", "unit": "count", "meaning": "flag count"},
 "n_cal": {"step": "ui", "path": "summary.calendars_changed", "format": "int", "unit": "count", "meaning": "flag count"},
+"n_cstr": {"step": "ui", "path": "summary.constraints_changed", "format": "int", "unit": "count", "meaning": "flag count"},
 "n_del": {"step": "ui", "path": "summary.deleted_in_progress_or_critical", "format": "int", "unit": "count", "meaning": "flag count"},
+"n_added": {"step": "ui", "path": "summary.added_in_progress", "format": "int", "unit": "count", "meaning": "flag count"},
 "n_dd": {"step": "ui", "path": "summary.data_date", "format": "int", "unit": "count", "meaning": "1: did not advance"},
 "must_before": {"step": "ui", "path": "must_finish.before", "format": "datetime", "none": "none", "meaning": "previous must finish"},
 "must_after": {"step": "ui", "path": "must_finish.after", "format": "datetime", "none": "none", "meaning": "must finish now"},
@@ -32,7 +34,7 @@
 "cal_found": {"step": "cal", "path": "total", "format": "int", "unit": "count", "meaning": "calendar findings"}
 },
 "tables": {
-"summary": {"step": "ui", "rows": "summary", "cap": 11, "noun": "flags", "empty": "No flag.", "columns": [
+"summary": {"step": "ui", "rows": "summary", "cap": 13, "noun": "flags", "empty": "No flag.", "columns": [
 {"key": "flag", "head": "Flag", "path": "_key", "format": "text"},
 {"key": "n", "head": "Count", "path": "_value", "format": "int", "unit": "count"}]},
 "t_open_end": {"step": "ui", "rows": "flags.open_end_to_finish.sample", "cap": 10, "noun": "rows", "empty": "None.", "columns": [
@@ -75,11 +77,24 @@
 {"key": "b", "head": "Before", "path": "before", "format": "text"},
 {"key": "a", "head": "Now", "path": "after", "format": "text"},
 {"key": "d", "head": "Detail", "path": "detail", "format": "text"}]},
+"t_cstr": {"step": "ui", "rows": "flags.constraints_changed.sample", "cap": 10, "noun": "rows", "empty": "None.", "columns": [
+{"key": "act", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+{"key": "c", "head": "Change", "path": "change", "format": "text"},
+{"key": "b", "head": "Before", "path": "constraint_before", "format": "text", "none": "new activity"},
+{"key": "a", "head": "Now", "path": "constraint_after", "format": "text"},
+{"key": "tf0", "head": "Float before (d)", "path": "total_float_before_d", "format": "n1", "unit": "d", "none": "n/a"},
+{"key": "tf1", "head": "Float now (d)", "path": "total_float_after_d", "format": "n1", "unit": "d"}]},
 "t_del": {"step": "ui", "rows": "flags.deleted_in_progress_or_critical.sample", "cap": 10, "noun": "rows", "empty": "None.", "columns": [
 {"key": "act", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
 {"key": "st", "head": "Status before", "path": "status_before", "format": "text"},
 {"key": "tf", "head": "Float before (d)", "path": "total_float_before_d", "format": "n1", "unit": "d"},
 {"key": "c", "head": "Critical before", "path": "critical_before", "format": "flag"}]},
+"t_added": {"step": "ui", "rows": "flags.added_in_progress.sample", "cap": 10, "noun": "rows", "empty": "None.", "columns": [
+{"key": "act", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+{"key": "as", "head": "Actual start", "path": "actual_start_after", "format": "datetime"},
+{"key": "af", "head": "Actual finish", "path": "actual_finish_after", "format": "datetime", "none": "none"},
+{"key": "early", "head": "Before previous data date", "path": "started_before_previous_data_date", "format": "flag"},
+{"key": "c", "head": "Critical now", "path": "critical_after", "format": "flag"}]},
 "cal_kinds": {"step": "cal", "rows": "counts", "cap": 11, "noun": "kinds", "empty": "No calendar check.", "meaning": "Findings per kind, every kind.", "columns": [
 {"key": "kind", "head": "Calendar check", "path": "_key", "format": "text"},
 {"key": "n", "head": "Findings", "path": "_value", "format": "int", "unit": "count"}]},

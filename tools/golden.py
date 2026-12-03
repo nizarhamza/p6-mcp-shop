@@ -799,7 +799,9 @@ def fields_md(skill: dict) -> str:
            ("Generated from reference/spec.json by the catalog build. Each slot of reference/report.md is copied "
             "from one field of one call; write it in its format, never compute it."), "", "## Calls", "",
            steps_text(spec, numeric_args(meta), optional_args(meta), built_args(meta)), "", "## Formats", ""]
-    out += [f"- {k}: {v}" for k, v in FORMATS.items()]
+    forms = {d.get("format") for d in spec.get("slots", {}).values()} | {
+        c.get("format") for tb in spec.get("tables", {}).values() for c in tb["columns"]}
+    out += [f"- {k}: {v}" for k, v in FORMATS.items() if k in forms]  # only the formats this skill uses
     out += ["- A null value is written as the slot's or column's none text (n/a unless stated).",
             "- [if: slot] is true for true, a number other than 0, a text or list that is not empty.", "",
             "## Arguments", ""]
@@ -820,7 +822,7 @@ def fields_md(skill: dict) -> str:
             out += [tb["meaning"], ""]
         src = f"{tb['step']}.{tb['rows']}"
         line = f"Rows: {src}, in the order returned, at most {tb['cap']}"
-        if tb["rows"] != "rows":
+        if any(c["path"] in ("_key", "_value") for c in tb["columns"]):
             line += " (a dict gives one row per item: its key is _key, a plain value _value)"
         if tb.get("filter"):
             line += f", only the rows whose {tb['filter']} is true"
