@@ -1,0 +1,14 @@
+{
+  "name": "export-html-dashboard",
+  "title": "HTML dashboard",
+  "description": "Interactive HTML performance dashboard of a P6 project (one self-contained page that opens offline in any browser and can be shared as a file; the database is never written), then a short summary of its headline figures, contents, notes and warnings. Use when the user asks for an interactive dashboard, an HTML or web dashboard, or a dashboard to share as a file.",
+  "args": [
+    {"name": "project", "description": "Project ID as shown in P6", "default": null},
+    {"name": "path", "description": "Full path of the .html file to write", "default": null},
+    {"name": "baseline", "description": "Project ID of the baseline (empty = the project baseline)", "default": ""},
+    {"name": "weight", "description": "What the progress percentages weigh: auto (budgeted units, else cost), units, cost, duration, equal or resource:<Resource ID>", "default": "auto"}
+  ],
+  "min_app_version": "4.3.0",
+  "example_args": {"project": "DEMO-SS225", "path": "{work}/DEMO-SS225.html"},
+  "more_examples": [{"about": "progress weighted by budgeted cost", "args": {"weight": "cost", "path": "{work}/DEMO-SS225-cost.html"}}]
+}

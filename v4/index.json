@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T15:56:28Z",
+  "generated_at": "2026-12-03T16:43:09Z",
   "skills": [
     {
       "schema": 1,
@@ -150,6 +150,25 @@
       "published_at": "2026-12-03T15:56:28Z",
       "core": true,
       "sha256": "1323fdb355de391815be84595fe4a88336494ffe0464c1ad056236f879dd076f"
+    },
+    {
+      "schema": 1,
+      "kind": "p6mcp-skill",
+      "name": "export-html-dashboard",
+      "title": "HTML dashboard",
+      "description": "Interactive HTML performance dashboard of a P6 project (one self-contained page that opens offline in any browser and can be shared as a file; the database is never written), then a short summary of its headline figures, contents, notes and warnings. Use when the user asks for an interactive dashboard, an HTML or web dashboard, or a dashboard to share as a file.",
+      "tools": [
+        "p6_export_html_dashboard",
+        "p6_list_projects",
+        "p6_project_summary"
+      ],
+      "writes": false,
+      "min_app_version": "4.3.0",
+      "author": "nizarhamza",
+      "license": "Apache-2.0",
+      "version": 1,
+      "published_at": "2026-12-03T16:43:09Z",
+      "sha256": "8fafa1cf930a466fb3167e69dc3b572214d71d7b68a1478e4a05703ad24ef25b"
     },
     {
       "schema": 1,
