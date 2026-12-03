@@ -6,7 +6,6 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 
 1. ui = p6_update_integrity(project="{project}", other="{previous}", limit=10): every flag: count, up to 10 rows.
 2. cmp = p6_compare_projects(project="{project}", other="{previous}", section="activities", limit=1): both data dates again (cross-check).
-3. cal = p6_calendar_check(project="{project}", limit=10): calendars used: holiday gaps, work weeks, hours per day.
 
 ## Formats
 
@@ -56,19 +55,19 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 | n_rel | ui.summary.rel_type_or_lag_changed | count | int | n/a | flag count |
 | n_opt | ui.summary.schedule_options_changed | count | int | n/a | flag count |
 | n_cal | ui.summary.calendars_changed | count | int | n/a | flag count |
+| n_cons | ui.summary.constraints_changed | count | int | n/a | flag count |
 | n_del | ui.summary.deleted_in_progress_or_critical | count | int | n/a | flag count |
+| n_added | ui.summary.added_in_progress | count | int | n/a | flag count |
 | n_dd | ui.summary.data_date | count | int | n/a | 1: did not advance |
 | must_before | ui.must_finish.before |  | datetime | none | previous must finish |
 | must_after | ui.must_finish.after |  | datetime | none | must finish now |
 | must_wd | ui.must_finish.delta_wd | wd proj | n1 | n/a | must finish moved by |
 | caveat | ui.caveat |  | text | n/a | what a flag is and is not |
-| cal_span | cal.span.basis |  | text | n/a | years the calendar check covers |
-| cal_found | cal.total | count | int | n/a | calendar findings |
 
 ## Table summary
 
-Rows: ui.summary, in the order returned, at most 11 (a dict gives one row per item: its key is _key, a plain value _value).
-When the list holds more than 11 items, add the line: Only the first 11 flags are shown.
+Rows: ui.summary, in the order returned, at most 13 (a dict gives one row per item: its key is _key, a plain value _value).
+When the list holds more than 13 items, add the line: Only the first 13 flags are shown.
 No rows: write 'No flag.' instead of the table (nothing when the call failed).
 
 | Column | Field (row path) | Unit | Format | None | In totals row |
@@ -180,6 +179,21 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 | Now | after |  | text | n/a |  |
 | Detail | detail |  | text | n/a |  |
 
+## Table t_cons
+
+Rows: ui.flags.constraints_changed.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
+No rows: write 'None.' instead of the table (nothing when the call failed).
+
+| Column | Field (row path) | Unit | Format | None | In totals row |
+|-|-|-|-|-|-|
+| Activity | task_code + task_name |  | id_name | n/a |  |
+| Change | change |  | text | n/a |  |
+| Before | constraint_before |  | text | not in the previous update |  |
+| Now | constraint_after |  | text | n/a |  |
+| Float before (d) | total_float_before_d | d | n1 | n/a |  |
+| Float now (d) | total_float_after_d | d | n1 | n/a |  |
+
 ## Table t_del
 
 Rows: ui.flags.deleted_in_progress_or_critical.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
@@ -193,35 +207,23 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 | Float before (d) | total_float_before_d | d | n1 | n/a |  |
 | Critical before | critical_before |  | flag | n/a |  |
 
-## Table cal_kinds
+## Table t_added
 
-Findings per kind, every kind.
-
-Rows: cal.counts, in the order returned, at most 11 (a dict gives one row per item: its key is _key, a plain value _value).
-When the list holds more than 11 items, add the line: Only the first 11 kinds are shown.
-No rows: write 'No calendar check.' instead of the table (nothing when the call failed).
+Rows: ui.flags.added_in_progress.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
+No rows: write 'None.' instead of the table (nothing when the call failed).
 
 | Column | Field (row path) | Unit | Format | None | In totals row |
 |-|-|-|-|-|-|
-| Calendar check | _key |  | text | n/a |  |
-| Findings | _value | count | int | n/a |  |
-
-## Table cal_rows
-
-By severity, kind, calendar, date.
-
-Rows: cal.rows, in the order returned, at most 10.
-When cal.next_offset is not null, add the line: Showing the first <returned> of <total> calendar findings. (returned and total of cal).
-No rows: write 'No calendar finding.' instead of the table (nothing when the call failed).
-
-| Column | Field (row path) | Unit | Format | None | In totals row |
-|-|-|-|-|-|-|
-| Finding | kind |  | text | n/a |  |
-| Calendar | calendar |  | text | n/a |  |
-| Date | date |  | date | n/a |  |
-| Detail | detail |  | text | n/a |  |
+| Activity | task_code + task_name |  | id_name | n/a |  |
+| Status | status_after |  | text | n/a |  |
+| Actual start | actual_start_after |  | datetime | n/a |  |
+| Actual finish | actual_finish_after |  | datetime | none |  |
+| Started before the previous data date | started_before_previous_data_date |  | flag | n/a |  |
+| Remaining (d) | remaining_after_d | d | n1 | n/a |  |
+| Critical | critical_after |  | flag | n/a |  |
 
 ## Cross-checks (equal values)
 
-- same data date of the update: ui.data_date.after = ui.schedule_state.data_date = cmp.projects.last_recalc_date.project = cal.schedule_state.data_date
+- same data date of the update: ui.data_date.after = ui.schedule_state.data_date = cmp.projects.last_recalc_date.project
 - same data date of the previous update: ui.data_date.before = cmp.projects.last_recalc_date.other

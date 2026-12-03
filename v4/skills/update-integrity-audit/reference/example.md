@@ -6,7 +6,7 @@ Each flag is a question to raise with whoever submitted the update, not proof of
 
 ## Flags
 
-10 of the 11 flags have a count. Each table below shows at most 10 rows of its flag.
+11 of the 13 flags have a count. Each table below shows at most 10 rows of its flag.
 
 | Flag | Count |
 |-|-|
@@ -19,7 +19,9 @@ Each flag is a question to raise with whoever submitted the update, not proof of
 | rel_type_or_lag_changed | 2 |
 | schedule_options_changed | 1 |
 | calendars_changed | 2 |
+| constraints_changed | 1 |
 | deleted_in_progress_or_critical | 1 |
+| added_in_progress | 0 |
 | data_date | 0 |
 
 ### Open ends tied to the finish or start (1)
@@ -83,40 +85,17 @@ Previous update 2027-08-02 17:00, this update 2027-08-16 17:00: moved by 10.0 wo
 | CON-HV-1000 - Gantry steel structures and busbars | DEMO 6-Day Workweek 8h | DEMO 5-Day Workweek 8h | the activity is on another calendar |
 | DEMO 5-Day Workweek 8h | 17 exceptions | 18 exceptions | 1 added or changed (2027-11-11) |
 
+### Constraints added, removed or changed (1)
+
+| Activity | Change | Before | Now | Float before (d) | Float now (d) |
+|-|-|-|-|-|-|
+| CON-SEC-1010 - Auxiliary transformer installation | removed | Finish On or Before 2026-10-30 17:00:00 | none | -7.0 | 143.0 |
+
 ### Activities deleted while in progress or critical (1)
 
 | Activity | Status before | Float before (d) | Critical before |
 |-|-|-|-|
 | CON-SITE-1050 - Temporary site facilities | TK_Active | 125.0 | no |
-
-## Calendars of this update
-
-The calendars this update uses (project, activity and resource calendars, and their base calendars) checked over data date 2026-10-26 to scheduled finish 2027-10-05. Findings: 8. Holiday gaps are project_holiday_worked (a holiday of the project calendar that another calendar works) and holiday_not_in_project (the reverse); work_week_differs is a work week other than the project calendar's; day_hours_stale is an hours per day that does not match the work week (durations and float in days use it).
-
-| Calendar check | Findings |
-|-|-|
-| calendar_missing | 0 |
-| unreadable | 0 |
-| base_missing | 0 |
-| no_working_time | 0 |
-| rsrc_dep_no_calendar | 0 |
-| project_holiday_worked | 6 |
-| holiday_not_in_project | 0 |
-| no_exceptions_in_year | 1 |
-| day_hours_stale | 1 |
-| week_hours_stale | 0 |
-| work_week_differs | 0 |
-
-| Finding | Calendar | Date | Detail |
-|-|-|-|-|
-| project_holiday_worked | DEMO site resources 5-Day | 2027-01-01 | Fri 2027-01-01 is a holiday of the project calendar 'DEMO 5-Day Workweek 8h'; this calendar works 8 h that day. |
-| project_holiday_worked | DEMO site resources 5-Day | 2027-03-29 | Mon 2027-03-29 is a holiday of the project calendar 'DEMO 5-Day Workweek 8h'; this calendar works 8 h that day. |
-| project_holiday_worked | DEMO site resources 5-Day | 2027-05-06 | Thu 2027-05-06 is a holiday of the project calendar 'DEMO 5-Day Workweek 8h'; this calendar works 8 h that day. |
-| project_holiday_worked | DEMO site resources 5-Day | 2027-05-17 | Mon 2027-05-17 is a holiday of the project calendar 'DEMO 5-Day Workweek 8h'; this calendar works 8 h that day. |
-| project_holiday_worked | DEMO site resources 5-Day | 2027-07-14 | Wed 2027-07-14 is a holiday of the project calendar 'DEMO 5-Day Workweek 8h'; this calendar works 8 h that day. |
-| project_holiday_worked | DEMO site resources 5-Day | 2027-11-11 | Thu 2027-11-11 is a holiday of the project calendar 'DEMO 5-Day Workweek 8h'; this calendar works 8 h that day. |
-| no_exceptions_in_year | DEMO site resources 5-Day | n/a | No exception date (holiday or changed hours) in 2027. |
-| day_hours_stale | DEMO site resources 5-Day | n/a | Hours per day is 10 but the work days have 8 h (average 8 h): durations and float in days use the stored value. |
 
 ## Questions to raise with the contractor
 
@@ -129,5 +108,5 @@ The calendars this update uses (project, activity and resource calendars, and th
 - Link types and lags: why were these relationship types or lags changed? Do the new ones match how the work will be done?
 - Schedule options: why were these scheduling options changed? They change how every date and float is calculated.
 - Calendars: why were these calendars or calendar assignments changed? Are the new working times and holidays agreed?
+- Constraints: why were these constraints added, removed or changed? Which contract date, access date or other agreed condition does each one stand for?
 - Deleted activities: why were activities that were in progress or critical deleted? Was their scope completed, moved or removed?
-- Calendar check (findings: 8): are the holidays, work weeks and hours per day of these calendars agreed, and do they match how the work is done?

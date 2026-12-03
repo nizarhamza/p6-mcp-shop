@@ -7,6 +7,8 @@ delay-whatif oracles do)."""
 
 from __future__ import annotations
 
+import os
+
 from oracles import SUMMARY_TYPES, Contains
 from oracles.delay_whatif import _late_cstr, _late_gap, _zero
 from oracles.logic_date_integrity import sched_tree
@@ -14,7 +16,7 @@ from oracles.milestone_tracker import TOL_H, calendars, dt, network, text
 
 FLAGS = ("open_end_to_finish", "negative_float_cleared_by_constraint", "must_finish_moved", "actuals_changed",
          "duration_cut", "links_removed_on_critical", "rel_type_or_lag_changed", "schedule_options_changed",
-         "calendars_changed", "deleted_in_progress_or_critical", "data_date")
+         "calendars_changed", "constraints_changed", "deleted_in_progress_or_critical", "added_in_progress", "data_date")
 TF_TOL = 0.05  # hours
 NEAR_D = 10.0  # near_critical_days of the call (the tool's default)
 REL = {"PR_FS": "FS", "PR_SS": "SS", "PR_FF": "FF", "PR_SF": "SF"}
@@ -83,7 +85,7 @@ def _sources(net, code) -> list:
 
 
 def flags(o) -> dict:
-    key = (o.db, o.pid, o.args["previous"])
+    key = (o.db, os.stat(o.db).st_mtime_ns, o.pid, o.args["previous"])  # a golden_setup changes the db
     if key in _CACHE:
         return _CACHE[key]
     oid = o.one("SELECT proj_id FROM PROJECT WHERE proj_short_name = ?", o.args["previous"])
@@ -207,6 +209,16 @@ def flags(o) -> dict:
                 "i": (nm, None), "b": f"{len(cb.exc)} exceptions", "a": f"{len(ca.exc)} exceptions",
                 "d": Contains(*([f"{len(added)} added or changed"] if added else []),
                               *([f"{len(removed)} removed"] if removed else []), *(d.isoformat() for d in added[:5]))})
+    has = lambda x: bool(x["cstr_type"] or x["cstr_type2"])  # noqa: E731
+    for c in sorted(a_):
+        a, b = a_[c], b_.get(c)
+        if summ(a) or not a["op"] or (cst(a) == cst(b) if b is not None else not has(a)):
+            continue
+        change = "new_activity" if b is None else "added" if not has(b) else "removed" if not has(a) else "changed"
+        tf = lambda x: None if x["total_float_hr_cnt"] is None else round(float(x["total_float_hr_cnt"]) / x["hpd"], 2)  # noqa: E731
+        out["constraints_changed"].append({"act": (c, a["task_name"]), "c": change,
+                                           "b": None if b is None else _cstr_text(b), "a": _cstr_text(a),
+                                           "tf0": None if b is None else tf(b), "tf1": tf(a)})
     for c in sorted(set(b_) - set(a_)):
         b = b_[c]
         if not summ(b) and (b["status_code"] == "TK_Active" or b["crit"]):
@@ -214,11 +226,28 @@ def flags(o) -> dict:
                 "act": (c, b["task_name"]), "st": b["status_code"],
                 "tf": None if b["total_float_hr_cnt"] is None else round(float(b["total_float_hr_cnt"]) / b["hpd"], 2),
                 "c": b["crit"]})
+    dd_b = dt(B["prj"]["last_recalc_date"])
+    for c in sorted(set(a_) - set(b_)):
+        a = a_[c]
+        if summ(a) or not a["act_start_date"]:
+            continue
+        out["added_in_progress"].append({
+            "act": (c, a["task_name"]), "st": a["status_code"], "as": text(dt(a["act_start_date"])),
+            "af": text(dt(a["act_end_date"])), "early": bool(dd_b and dt(a["act_start_date"]) < dd_b),
+            "rem": None if a["remain_drtn_hr_cnt"] is None else round(float(a["remain_drtn_hr_cnt"]) / a["hpd"], 2),
+            "crit": a["crit"]})
     if not (A["prj"]["last_recalc_date"] and B["prj"]["last_recalc_date"]
             and dt(A["prj"]["last_recalc_date"]) > dt(B["prj"]["last_recalc_date"])):
         out["data_date"].append({})
     _CACHE[key] = {"A": A, "B": B, "out": out}
     return _CACHE[key]
+
+
+def _cstr_text(x) -> Contains:
+    """The constraints of an activity: each type's label and date (none when it has no constraint)."""
+    parts = [p for ty, d in ((x["cstr_type"], x["cstr_date"]), (x["cstr_type2"], x["cstr_date2"])) if ty
+             for p in (CSTR.get(ty, ty), *([d[:10]] if d else []))]
+    return Contains(*parts) if parts else "none"
 
 
 def _options(o, pid, oid, pa, pb) -> list:
@@ -281,7 +310,9 @@ SLOTS = {
     "n_rel": _count("rel_type_or_lag_changed"),
     "n_opt": _count("schedule_options_changed"),
     "n_cal": _count("calendars_changed"),
+    "n_cons": _count("constraints_changed"),
     "n_del": _count("deleted_in_progress_or_critical"),
+    "n_added": _count("added_in_progress"),
     "n_dd": _count("data_date"),
     "must_before": lambda o: flags(o)["B"]["prj"]["plan_end_date"],
     "must_after": lambda o: flags(o)["A"]["prj"]["plan_end_date"],
@@ -298,11 +329,7 @@ TABLES = {
     "t_rel": _rows("rel_type_or_lag_changed", ("p", "s", "c", "b", "a")),
     "t_opt": _rows("schedule_options_changed", ("o", "b", "a")),
     "t_cal": _rows("calendars_changed", ("i", "b", "a", "d")),
+    "t_cons": _rows("constraints_changed", ("act", "c", "b", "a", "tf0", "tf1")),
     "t_del": _rows("deleted_in_progress_or_critical", ("act", "st", "tf", "c")),
+    "t_added": _rows("added_in_progress", ("act", "st", "as", "af", "early", "rem", "crit")),
 }
-
-# the calendar section (p6_calendar_check), shared with the other audit skill
-from oracles import calendar_check as _calendar_check  # noqa: E402
-
-SLOTS.update(_calendar_check.SLOTS)
-TABLES.update(_calendar_check.TABLES)

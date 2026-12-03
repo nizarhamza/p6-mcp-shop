@@ -1042,6 +1042,37 @@ def _setup_activity_codes() -> None:
         con.close()
 
 
+# An activity added to DEMO-SS225 only (missing from DEMO-SS225_PREV), started before the previous data date and
+# carrying a constraint, for update-integrity-audit (added_in_progress and constraints_changed, new_activity)
+ADDED_CODE = ("CON-CIV-9010", "Unforeseen duct repair (added in progress)", "CS_MSOA", "2026-10-12 08:00:00")
+ADDED_FROM_SQL = ("SELECT t.task_id FROM TASK t JOIN PROJECT p ON p.proj_id = t.proj_id WHERE p.proj_short_name = "
+                  "'DEMO-SS225' AND t.status_code = 'TK_Active' AND t.task_type = 'TT_Task' AND t.act_start_date < "
+                  "'2026-10-19' ORDER BY t.task_code LIMIT 1")
+
+
+def _setup_added_in_progress() -> None:
+    """A copy of the first in progress task of DEMO-SS225 started before 2026-10-19 (the data date of DEMO-SS225_PREV)
+    under a new Activity ID and name, with no link and a start on or after constraint: an activity the previous update
+    did not show. The database is changed: a copy is kept and the next reset_outputs puts it back."""
+    d = demo()
+    shutil.copyfile(d["db"], d["db"] + ".orig")
+    d["db_changed"] = True
+    con = sqlite3.connect(d["db"])
+    try:
+        src = con.execute(ADDED_FROM_SQL).fetchone()[0]
+        cols = [r[1] for r in con.execute("PRAGMA table_info(TASK)")]
+        new_id = con.execute("SELECT MAX(task_id) + 1 FROM TASK").fetchone()[0]
+        code, name, cstr, when = ADDED_CODE
+        vals = {"task_id": new_id, "task_code": code, "task_name": name, "cstr_type": cstr, "cstr_date": when,
+                "guid": None}
+        pick = ", ".join("?" if c in vals else c for c in cols)
+        args = [vals[c] for c in cols if c in vals]
+        con.execute(f"INSERT INTO TASK ({', '.join(cols)}) SELECT {pick} FROM TASK WHERE task_id = ?", (*args, src))
+        con.commit()
+    finally:
+        con.close()
+
+
 def _setup_previous_audit() -> None:
     """An earlier health check of DEMO-SS225 saved as a snapshot (a full p6_health_check run): the audit then
     compares with it (p6_health_check compare_with="previous"). reset_outputs removes it before the next run."""
@@ -1051,7 +1082,8 @@ def _setup_previous_audit() -> None:
 # meta.json "golden_setup": what the demo needs before that skill's golden runs (only for that skill: the next
 # run's reset_outputs puts the demo back as build_db left it)
 SETUPS = {"seed_edit_log": _setup_seed_edit_log, "open_finish": _setup_open_finish,
-          "previous_audit": _setup_previous_audit, "activity_codes": _setup_activity_codes}
+          "previous_audit": _setup_previous_audit, "activity_codes": _setup_activity_codes,
+          "added_in_progress": _setup_added_in_progress}
 
 
 def reset_outputs() -> None:

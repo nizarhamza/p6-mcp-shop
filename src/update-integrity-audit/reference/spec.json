@@ -2,8 +2,7 @@
 "spec": 1,
 "steps": [
 {"id": "ui", "tool": "p6_update_integrity", "args": {"project": "{project}", "other": "{previous}", "limit": 10}, "why": "every flag: count, up to 10 rows"},
-{"id": "cmp", "tool": "p6_compare_projects", "args": {"project": "{project}", "other": "{previous}", "section": "activities", "limit": 1}, "why": "both data dates again (cross-check)"},
-{"id": "cal", "tool": "p6_calendar_check", "args": {"project": "{project}", "limit": 10}, "why": "calendars used: holiday gaps, work weeks, hours per day"}
+{"id": "cmp", "tool": "p6_compare_projects", "args": {"project": "{project}", "other": "{previous}", "section": "activities", "limit": 1}, "why": "both data dates again (cross-check)"}
 ],
 "slots": {
 "data_date": {"step": "ui", "path": "schedule_state.data_date", "format": "date", "meaning": "data date"},
@@ -22,17 +21,17 @@
 "n_rel": {"step": "ui", "path": "summary.rel_type_or_lag_changed", "format": "int", "unit": "count", "meaning": "flag count"},
 "n_opt": {"step": "ui", "path": "summary.schedule_options_changed", "format": "int", "unit": "count", "meaning": "flag count"},
 "n_cal": {"step": "ui", "path": "summary.calendars_changed", "format": "int", "unit": "count", "meaning": "flag count"},
+"n_cons": {"step": "ui", "path": "summary.constraints_changed", "format": "int", "unit": "count", "meaning": "flag count"},
 "n_del": {"step": "ui", "path": "summary.deleted_in_progress_or_critical", "format": "int", "unit": "count", "meaning": "flag count"},
+"n_added": {"step": "ui", "path": "summary.added_in_progress", "format": "int", "unit": "count", "meaning": "flag count"},
 "n_dd": {"step": "ui", "path": "summary.data_date", "format": "int", "unit": "count", "meaning": "1: did not advance"},
 "must_before": {"step": "ui", "path": "must_finish.before", "format": "datetime", "none": "none", "meaning": "previous must finish"},
 "must_after": {"step": "ui", "path": "must_finish.after", "format": "datetime", "none": "none", "meaning": "must finish now"},
 "must_wd": {"step": "ui", "path": "must_finish.delta_wd", "format": "n1", "unit": "wd proj", "meaning": "must finish moved by"},
-"caveat": {"step": "ui", "path": "caveat", "format": "text", "meaning": "what a flag is and is not"},
-"cal_span": {"step": "cal", "path": "span.basis", "format": "text", "meaning": "years the calendar check covers"},
-"cal_found": {"step": "cal", "path": "total", "format": "int", "unit": "count", "meaning": "calendar findings"}
+"caveat": {"step": "ui", "path": "caveat", "format": "text", "meaning": "what a flag is and is not"}
 },
 "tables": {
-"summary": {"step": "ui", "rows": "summary", "cap": 11, "noun": "flags", "empty": "No flag.", "columns": [
+"summary": {"step": "ui", "rows": "summary", "cap": 13, "noun": "flags", "empty": "No flag.", "columns": [
 {"key": "flag", "head": "Flag", "path": "_key", "format": "text"},
 {"key": "n", "head": "Count", "path": "_value", "format": "int", "unit": "count"}]},
 "t_open_end": {"step": "ui", "rows": "flags.open_end_to_finish.sample", "cap": 10, "noun": "rows", "empty": "None.", "columns": [
@@ -75,22 +74,29 @@
 {"key": "b", "head": "Before", "path": "before", "format": "text"},
 {"key": "a", "head": "Now", "path": "after", "format": "text"},
 {"key": "d", "head": "Detail", "path": "detail", "format": "text"}]},
+"t_cons": {"step": "ui", "rows": "flags.constraints_changed.sample", "cap": 10, "noun": "rows", "empty": "None.", "columns": [
+{"key": "act", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+{"key": "c", "head": "Change", "path": "change", "format": "text"},
+{"key": "b", "head": "Before", "path": "constraint_before", "format": "text", "none": "not in the previous update"},
+{"key": "a", "head": "Now", "path": "constraint_after", "format": "text"},
+{"key": "tf0", "head": "Float before (d)", "path": "total_float_before_d", "format": "n1", "unit": "d"},
+{"key": "tf1", "head": "Float now (d)", "path": "total_float_after_d", "format": "n1", "unit": "d"}]},
 "t_del": {"step": "ui", "rows": "flags.deleted_in_progress_or_critical.sample", "cap": 10, "noun": "rows", "empty": "None.", "columns": [
 {"key": "act", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
 {"key": "st", "head": "Status before", "path": "status_before", "format": "text"},
 {"key": "tf", "head": "Float before (d)", "path": "total_float_before_d", "format": "n1", "unit": "d"},
 {"key": "c", "head": "Critical before", "path": "critical_before", "format": "flag"}]},
-"cal_kinds": {"step": "cal", "rows": "counts", "cap": 11, "noun": "kinds", "empty": "No calendar check.", "meaning": "Findings per kind, every kind.", "columns": [
-{"key": "kind", "head": "Calendar check", "path": "_key", "format": "text"},
-{"key": "n", "head": "Findings", "path": "_value", "format": "int", "unit": "count"}]},
-"cal_rows": {"step": "cal", "rows": "rows", "cap": 10, "noun": "calendar findings", "empty": "No calendar finding.", "meaning": "By severity, kind, calendar, date.", "columns": [
-{"key": "kind", "head": "Finding", "path": "kind", "format": "text"},
-{"key": "calendar", "head": "Calendar", "path": "calendar", "format": "text"},
-{"key": "date", "head": "Date", "path": "date", "format": "date"},
-{"key": "detail", "head": "Detail", "path": "detail", "format": "text"}]}
+"t_added": {"step": "ui", "rows": "flags.added_in_progress.sample", "cap": 10, "noun": "rows", "empty": "None.", "columns": [
+{"key": "act", "head": "Activity", "path": ["task_code", "task_name"], "format": "id_name"},
+{"key": "st", "head": "Status", "path": "status_after", "format": "text"},
+{"key": "as", "head": "Actual start", "path": "actual_start_after", "format": "datetime"},
+{"key": "af", "head": "Actual finish", "path": "actual_finish_after", "format": "datetime", "none": "none"},
+{"key": "early", "head": "Started before the previous data date", "path": "started_before_previous_data_date", "format": "flag"},
+{"key": "rem", "head": "Remaining (d)", "path": "remaining_after_d", "format": "n1", "unit": "d"},
+{"key": "crit", "head": "Critical", "path": "critical_after", "format": "flag"}]}
 },
 "checks": [
-{"equal": ["ui.data_date.after", "ui.schedule_state.data_date", "cmp.projects.last_recalc_date.project", "cal.schedule_state.data_date"], "text": "same data date of the update"},
+{"equal": ["ui.data_date.after", "ui.schedule_state.data_date", "cmp.projects.last_recalc_date.project"], "text": "same data date of the update"},
 {"equal": ["ui.data_date.before", "cmp.projects.last_recalc_date.other"], "text": "same data date of the previous update"}
 ]
 }

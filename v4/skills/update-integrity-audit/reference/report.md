@@ -10,7 +10,7 @@ Warning: this update was changed after its last F9. Its dates and float are out 
 
 ## Flags
 
-{raised} of the 11 flags have a count. Each table below shows at most 10 rows of its flag.
+{raised} of the 13 flags have a count. Each table below shows at most 10 rows of its flag.
 
 [table: summary]
 
@@ -68,10 +68,22 @@ Previous update {must_before}, this update {must_after}: moved by {must_wd} work
 [table: t_cal]
 
 [end if]
+[if: n_cons]
+### Constraints added, removed or changed ({n_cons})
+
+[table: t_cons]
+
+[end if]
 [if: n_del]
 ### Activities deleted while in progress or critical ({n_del})
 
 [table: t_del]
+
+[end if]
+[if: n_added]
+### Activities added already in progress ({n_added})
+
+[table: t_added]
 
 [end if]
 [if: n_dd]
@@ -79,14 +91,6 @@ Previous update {must_before}, this update {must_after}: moved by {must_wd} work
 
 The data date did not move forward: previous update {dd_before}, this update {data_date}.
 [end if]
-
-## Calendars of this update
-
-The calendars this update uses (project, activity and resource calendars, and their base calendars) checked over {cal_span}. Findings: {cal_found}. Holiday gaps are project_holiday_worked (a holiday of the project calendar that another calendar works) and holiday_not_in_project (the reverse); work_week_differs is a work week other than the project calendar's; day_hours_stale is an hours per day that does not match the work week (durations and float in days use it).
-
-[table: cal_kinds]
-
-[table: cal_rows]
 
 ## Questions to raise with the contractor
 
@@ -120,11 +124,14 @@ No flag was raised: there is no question to raise from this comparison.
 [if: n_cal]
 - Calendars: why were these calendars or calendar assignments changed? Are the new working times and holidays agreed?
 [end if]
+[if: n_cons]
+- Constraints: why were these constraints added, removed or changed? Which contract date, access date or other agreed condition does each one stand for?
+[end if]
 [if: n_del]
 - Deleted activities: why were activities that were in progress or critical deleted? Was their scope completed, moved or removed?
 [end if]
-[if: cal_found]
-- Calendar check (findings: {cal_found}): are the holidays, work weeks and hours per day of these calendars agreed, and do they match how the work is done?
+[if: n_added]
+- Added activities: why do these activities, missing from the previous update, come with actual dates already? Which change or instruction added them, and for the ones started before the previous data date, why did the previous update not show them?
 [end if]
 [if: n_dd]
 - Data date: why did the data date not move forward since the previous update?

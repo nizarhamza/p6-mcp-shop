@@ -16,7 +16,7 @@ Strict mode (plan 7.3): every slot and table must be read from a real result in 
 published example or a `more_examples` run). A step that fails or is skipped in every run, or a part that holds only
 an error (such as `compare` without an earlier audit), leaves it unchecked and fails the tests: add a
 `more_examples` run, with its own `golden_setup` when the demo needs one (`previous_audit`, `open_finish`,
-`seed_edit_log`). The nightly workflow runs the whole check against the app's main branch (informational).
+`seed_edit_log`, `added_in_progress`). The nightly workflow runs the whole check against the app's main branch (informational).
 
 Brief rows (4.0): the tools leave null values out of their rows. The harness runs each call that has `detail`
 twice, as the skill asks and with `detail="full"`: a slot or column path that the brief result lacks but the full

@@ -1,6 +1,6 @@
 ---
 name: p6-update-integrity-audit
-description: "Integrity audit of a P6 schedule update against the previous update: open ends tied to the finish, constraints removed to clear negative float, must finish date moved, actual dates rewritten, durations cut, critical links removed, link types, lags, options and calendars changed, activities deleted, data date, a calendar check of the update (holiday gaps, work weeks, hours per day), with the questions to raise with the contractor (read only). Use when the user asks to review or audit a submitted update, or what changed in it that needs explaining."
+description: "Integrity audit of a P6 schedule update against the previous update: open ends tied to the finish, constraints removed to clear negative float, must finish date moved, actual dates rewritten, durations cut, critical links removed, link types, lags, options, calendars and constraints changed, activities deleted, activities added already in progress, data date, with the questions to raise with the contractor (read only). Use when the user asks to review or audit a submitted update, or what changed in it that needs explaining."
 ---
 <!-- p6mcp skill: written by P6 MCP Settings, overwritten on the next install -->
 <!-- p6mcp files: ["reference/report.md", "reference/checks.md", "reference/spec.json", "reference/fields.md", "reference/example.md"] -->
@@ -11,7 +11,7 @@ Inputs (take them from the user's message; ask for a required one that is missin
 - project: Project ID of the update to review
 - previous: Project ID of the previous update (or a baseline saved from it)
 
-Update integrity audit of project <project> against the previous update <previous>: the changes reviewers question (open ends tied to the finish, constraints removed to clear negative float, must finish date moved, actual dates rewritten, durations cut, critical links removed, link types, lags, options and calendars changed, activities deleted, data date), each with sample rows and a question to raise with the contractor, and a calendar check of the update (holiday gaps, work weeks, hours per day). Read only: nothing is written to the database.
+Update integrity audit of project <project> against the previous update <previous>: the changes reviewers question (open ends tied to the finish, constraints removed to clear negative float, must finish date moved, actual dates rewritten, durations cut, critical links removed, link types, lags, options, calendars and constraints changed, activities deleted, activities added already in progress, data date), each with sample rows and a question to raise with the contractor. Read only: nothing is written to the database.
 
 This skill gives you every figure: you copy fields, you never compute them.
 - reference/spec.json: the calls, the slots (each a field of one call) and the tables.
@@ -24,7 +24,6 @@ Calls, in this order. Each call is one page: the report shows that page and says
 so do not read further pages.
 1. ui = p6_update_integrity(project="<project>", other="<previous>", limit=10): every flag: count, up to 10 rows.
 2. cmp = p6_compare_projects(project="<project>", other="<previous>", section="activities", limit=1): both data dates again (cross-check).
-3. cal = p6_calendar_check(project="<project>", limit=10): calendars used: holiday gaps, work weeks, hours per day.
 
 Write the report:
 1. Start from reference/report.md. Replace each slot placeholder (a slot name in curly braces) by the field
