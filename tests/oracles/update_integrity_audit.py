@@ -7,6 +7,8 @@ delay-whatif oracles do)."""
 
 from __future__ import annotations
 
+import os
+
 from oracles import SUMMARY_TYPES, Contains
 from oracles.delay_whatif import _late_cstr, _late_gap, _zero
 from oracles.logic_date_integrity import sched_tree
@@ -84,7 +86,7 @@ def _sources(net, code) -> list:
 
 
 def flags(o) -> dict:
-    key = (o.db, o.pid, o.args["previous"])
+    key = (o.db, os.stat(o.db).st_mtime_ns, o.pid, o.args["previous"])  # a golden_setup changes the db
     if key in _CACHE:
         return _CACHE[key]
     oid = o.one("SELECT proj_id FROM PROJECT WHERE proj_short_name = ?", o.args["previous"])
