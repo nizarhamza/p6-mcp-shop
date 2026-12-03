@@ -1,6 +1,6 @@
 ---
 name: p6-update-integrity-audit
-description: "Integrity audit of a P6 schedule update against the previous update: open ends tied to the finish, constraints removed to clear negative float, must finish date moved, actual dates rewritten, durations cut, critical links removed, link types, lags, options and calendars changed, activities deleted, data date, a calendar check of the update (holiday gaps, work weeks, hours per day), with the questions to raise with the contractor (read only). Use when the user asks to review or audit a submitted update, or what changed in it that needs explaining."
+description: "Integrity audit of a P6 schedule update against the previous update: open ends tied to the finish, constraints removed to clear negative float, must finish date moved, actual dates rewritten, durations cut, critical links removed, link types, lags, options, calendars and constraints changed, activities deleted, activities added already started, data date, a calendar check of the update (holiday gaps, work weeks, hours per day), with the questions to raise with the contractor (read only). Use when the user asks to review or audit a submitted update, or what changed in it that needs explaining."
 ---
 <!-- p6mcp skill: written by P6 MCP Settings, overwritten on the next install -->
 <!-- p6mcp files: ["reference/report.md", "reference/checks.md", "reference/spec.json", "reference/fields.md", "reference/example.md"] -->

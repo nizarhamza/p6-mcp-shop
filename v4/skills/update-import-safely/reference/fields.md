@@ -14,12 +14,7 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 - date: the first 10 characters: YYYY-MM-DD
 - datetime: the first 16 characters: YYYY-MM-DD HH:MM
 - n0: the number as written in the result rounded to a whole number, halves away from zero, a comma between thousands: 12,345
-- n1: the same to 1 decimal: 12,345.6 (-104274.95 gives -104,275.0)
-- n2: the same to 2 decimals: 12,345.67
-- pct1: the same to 1 decimal, then %: 49.7%
 - flag: yes for true, no for false
-- id_name: the two fields joined: ID - Name (the ID alone when the name is null, the none text when the ID is null)
-- list: the items of the list in their order, joined by a comma and a space: in_progress, finishing
 - A null value is written as the slot's or column's none text (n/a unless stated).
 - [if: slot] is true for true, a number other than 0, a text or list that is not empty.
 
@@ -55,7 +50,7 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 
 ## Table xer_projects
 
-Rows: ins.projects, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ins.projects, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 projects are shown.
 No rows: write 'No project in the file.' instead of the table (nothing when the call failed).
 
@@ -78,7 +73,7 @@ No rows: write 'No table in the file.' instead of the table (nothing when the ca
 
 ## Table pf_errors
 
-Rows: ins.preflight.errors, in the order returned, at most 20 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ins.preflight.errors, in the order returned, at most 20.
 When the list holds more than 20 items, add the line: Only the first 20 errors are shown.
 No rows: write 'No pre-flight error.' instead of the table (nothing when the call failed).
 
@@ -91,7 +86,7 @@ No rows: write 'No pre-flight error.' instead of the table (nothing when the cal
 
 ## Table pf_warnings
 
-Rows: ins.preflight.warnings, in the order returned, at most 20 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ins.preflight.warnings, in the order returned, at most 20.
 When the list holds more than 20 items, add the line: Only the first 20 warnings are shown.
 No rows: write 'No pre-flight warning.' instead of the table (nothing when the call failed).
 
@@ -104,7 +99,7 @@ No rows: write 'No pre-flight warning.' instead of the table (nothing when the c
 
 ## Table pf_info
 
-Rows: ins.preflight.info, in the order returned, at most 20 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ins.preflight.info, in the order returned, at most 20.
 When the list holds more than 20 items, add the line: Only the first 20 items are shown.
 No rows: write 'No pre-flight information.' instead of the table (nothing when the call failed).
 
@@ -129,7 +124,7 @@ No rows: write 'No global item in the file.' instead of the table (nothing when 
 
 ## Table refuse
 
-Rows: dry.refuse_reasons, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: dry.refuse_reasons, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 reasons are shown.
 No rows: write 'No reason.' instead of the table (nothing when the call failed).
 
@@ -161,7 +156,7 @@ No rows: write 'No table imported.' instead of the table (nothing when the call 
 
 ## Table dry_warnings
 
-Rows: dry.warnings, in the order returned, at most 20 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: dry.warnings, in the order returned, at most 20.
 When the list holds more than 20 items, add the line: Only the first 20 warnings are shown.
 No rows: write 'No warning.' instead of the table (nothing when the call failed).
 

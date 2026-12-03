@@ -26,7 +26,7 @@ differs, say which group differs and do not publish the figures it concerns.
 
 - Every number, date and count is a slot or a table cell of reference/fields.md, copied from its field
   and written in its format. Nothing was added, subtracted, divided, counted or matched by you.
-- The summary table lists the 11 flags in the order returned, with their counts. A flag table and its
+- The summary table lists the 13 flags in the order returned, with their counts. A flag table and its
   question appear only when its count is not 0; each table shows the sample rows of its flag (at most 10)
   in the order returned. When a count is larger than its table, say nothing more: the count is the figure.
 - The calendar check covers this update only: its table has one row per key of cal.counts, in the order

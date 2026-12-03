@@ -14,13 +14,9 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 - int: the whole number, a comma between thousands: 1,227
 - date: the first 10 characters: YYYY-MM-DD
 - datetime: the first 16 characters: YYYY-MM-DD HH:MM
-- n0: the number as written in the result rounded to a whole number, halves away from zero, a comma between thousands: 12,345
 - n1: the same to 1 decimal: 12,345.6 (-104274.95 gives -104,275.0)
-- n2: the same to 2 decimals: 12,345.67
-- pct1: the same to 1 decimal, then %: 49.7%
 - flag: yes for true, no for false
 - id_name: the two fields joined: ID - Name (the ID alone when the name is null, the none text when the ID is null)
-- list: the items of the list in their order, joined by a comma and a space: in_progress, finishing
 - A null value is written as the slot's or column's none text (n/a unless stated).
 - [if: slot] is true for true, a number other than 0, a text or list that is not empty.
 
@@ -56,7 +52,9 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 | n_rel | ui.summary.rel_type_or_lag_changed | count | int | n/a | flag count |
 | n_opt | ui.summary.schedule_options_changed | count | int | n/a | flag count |
 | n_cal | ui.summary.calendars_changed | count | int | n/a | flag count |
+| n_cstr | ui.summary.constraints_changed | count | int | n/a | flag count |
 | n_del | ui.summary.deleted_in_progress_or_critical | count | int | n/a | flag count |
+| n_added | ui.summary.added_in_progress | count | int | n/a | flag count |
 | n_dd | ui.summary.data_date | count | int | n/a | 1: did not advance |
 | must_before | ui.must_finish.before |  | datetime | none | previous must finish |
 | must_after | ui.must_finish.after |  | datetime | none | must finish now |
@@ -67,8 +65,8 @@ Generated from reference/spec.json by the catalog build. Each slot of reference/
 
 ## Table summary
 
-Rows: ui.summary, in the order returned, at most 11 (a dict gives one row per item: its key is _key, a plain value _value).
-When the list holds more than 11 items, add the line: Only the first 11 flags are shown.
+Rows: ui.summary, in the order returned, at most 13 (a dict gives one row per item: its key is _key, a plain value _value).
+When the list holds more than 13 items, add the line: Only the first 13 flags are shown.
 No rows: write 'No flag.' instead of the table (nothing when the call failed).
 
 | Column | Field (row path) | Unit | Format | None | In totals row |
@@ -78,7 +76,7 @@ No rows: write 'No flag.' instead of the table (nothing when the call failed).
 
 ## Table t_open_end
 
-Rows: ui.flags.open_end_to_finish.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ui.flags.open_end_to_finish.sample, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
 No rows: write 'None.' instead of the table (nothing when the call failed).
 
@@ -90,7 +88,7 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 
 ## Table t_neg
 
-Rows: ui.flags.negative_float_cleared_by_constraint.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ui.flags.negative_float_cleared_by_constraint.sample, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
 No rows: write 'None.' instead of the table (nothing when the call failed).
 
@@ -103,7 +101,7 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 
 ## Table t_act
 
-Rows: ui.flags.actuals_changed.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ui.flags.actuals_changed.sample, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
 No rows: write 'None.' instead of the table (nothing when the call failed).
 
@@ -116,7 +114,7 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 
 ## Table t_cut
 
-Rows: ui.flags.duration_cut.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ui.flags.duration_cut.sample, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
 No rows: write 'None.' instead of the table (nothing when the call failed).
 
@@ -130,7 +128,7 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 
 ## Table t_links
 
-Rows: ui.flags.links_removed_on_critical.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ui.flags.links_removed_on_critical.sample, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
 No rows: write 'None.' instead of the table (nothing when the call failed).
 
@@ -143,7 +141,7 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 
 ## Table t_rel
 
-Rows: ui.flags.rel_type_or_lag_changed.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ui.flags.rel_type_or_lag_changed.sample, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
 No rows: write 'None.' instead of the table (nothing when the call failed).
 
@@ -157,7 +155,7 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 
 ## Table t_opt
 
-Rows: ui.flags.schedule_options_changed.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ui.flags.schedule_options_changed.sample, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
 No rows: write 'None.' instead of the table (nothing when the call failed).
 
@@ -169,7 +167,7 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 
 ## Table t_cal
 
-Rows: ui.flags.calendars_changed.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ui.flags.calendars_changed.sample, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
 No rows: write 'None.' instead of the table (nothing when the call failed).
 
@@ -180,9 +178,24 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 | Now | after |  | text | n/a |  |
 | Detail | detail |  | text | n/a |  |
 
+## Table t_cstr
+
+Rows: ui.flags.constraints_changed.sample, in the order returned, at most 10.
+When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
+No rows: write 'None.' instead of the table (nothing when the call failed).
+
+| Column | Field (row path) | Unit | Format | None | In totals row |
+|-|-|-|-|-|-|
+| Activity | task_code + task_name |  | id_name | n/a |  |
+| Change | change |  | text | n/a |  |
+| Before | constraint_before |  | text | new activity |  |
+| Now | constraint_after |  | text | n/a |  |
+| Float before (d) | total_float_before_d | d | n1 | n/a |  |
+| Float now (d) | total_float_after_d | d | n1 | n/a |  |
+
 ## Table t_del
 
-Rows: ui.flags.deleted_in_progress_or_critical.sample, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: ui.flags.deleted_in_progress_or_critical.sample, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
 No rows: write 'None.' instead of the table (nothing when the call failed).
 
@@ -192,6 +205,20 @@ No rows: write 'None.' instead of the table (nothing when the call failed).
 | Status before | status_before |  | text | n/a |  |
 | Float before (d) | total_float_before_d | d | n1 | n/a |  |
 | Critical before | critical_before |  | flag | n/a |  |
+
+## Table t_added
+
+Rows: ui.flags.added_in_progress.sample, in the order returned, at most 10.
+When the list holds more than 10 items, add the line: Only the first 10 rows are shown.
+No rows: write 'None.' instead of the table (nothing when the call failed).
+
+| Column | Field (row path) | Unit | Format | None | In totals row |
+|-|-|-|-|-|-|
+| Activity | task_code + task_name |  | id_name | n/a |  |
+| Actual start | actual_start_after |  | datetime | n/a |  |
+| Actual finish | actual_finish_after |  | datetime | none |  |
+| Before previous data date | started_before_previous_data_date |  | flag | n/a |  |
+| Critical now | critical_after |  | flag | n/a |  |
 
 ## Table cal_kinds
 

@@ -77,7 +77,7 @@ Leave out an argument whose value is empty (correlations, risks).
 
 The finish activity, then the open constrained activities.
 
-Rows: rk.milestones, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: rk.milestones, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 milestones are shown.
 No rows: write 'No milestone.' instead of the table (nothing when the call failed).
 
@@ -115,7 +115,7 @@ No rows: write 'No activity was critical.' instead of the table (nothing when th
 
 Project finish dates per week.
 
-Rows: rk.histogram, in the order returned, at most 20 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: rk.histogram, in the order returned, at most 20.
 When the list holds more than 20 items, add the line: Only the first 20 weeks are shown.
 No rows: write 'No week.' instead of the table (nothing when the call failed).
 
@@ -131,7 +131,7 @@ No rows: write 'No week.' instead of the table (nothing when the call failed).
 
 Risk events ranked by expected delay; delays in working days of the project calendar after the deterministic finish.
 
-Rows: rk.risk_events, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: rk.risk_events, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 risk events are shown.
 No rows: write 'No risk event.' instead of the table (nothing when the call failed).
 
@@ -152,7 +152,7 @@ No rows: write 'No risk event.' instead of the table (nothing when the call fail
 
 Correlation groups in the order given.
 
-Rows: rk.distribution.correlations, in the order returned, at most 10 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: rk.distribution.correlations, in the order returned, at most 10.
 When the list holds more than 10 items, add the line: Only the first 10 groups are shown.
 No rows: write 'No correlation group.' instead of the table (nothing when the call failed).
 

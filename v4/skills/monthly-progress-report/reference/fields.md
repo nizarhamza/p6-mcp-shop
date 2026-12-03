@@ -23,7 +23,6 @@ Leave out an argument whose value is empty (baseline, updates).
 - pct1: the same to 1 decimal, then %: 49.7%
 - flag: yes for true, no for false
 - id_name: the two fields joined: ID - Name (the ID alone when the name is null, the none text when the ID is null)
-- list: the items of the list in their order, joined by a comma and a space: in_progress, finishing
 - A null value is written as the slot's or column's none text (n/a unless stated).
 - [if: slot] is true for true, a number other than 0, a text or list that is not empty.
 
@@ -85,7 +84,7 @@ Leave out an argument whose value is empty (baseline, updates).
 
 One row per period from the first assignment date; quantities of the period, cumulative % of each curve's budget.
 
-Rows: pc.periods, in the order returned, at most 36 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: pc.periods, in the order returned, at most 36.
 When the list holds more than 36 items, add the line: Only the first 36 periods are shown.
 No rows: write 'No period.' instead of the table (nothing when the call failed).
 

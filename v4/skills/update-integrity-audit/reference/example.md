@@ -6,7 +6,7 @@ Each flag is a question to raise with whoever submitted the update, not proof of
 
 ## Flags
 
-10 of the 11 flags have a count. Each table below shows at most 10 rows of its flag.
+11 of the 13 flags have a count. Each table below shows at most 10 rows of its flag.
 
 | Flag | Count |
 |-|-|
@@ -19,7 +19,9 @@ Each flag is a question to raise with whoever submitted the update, not proof of
 | rel_type_or_lag_changed | 2 |
 | schedule_options_changed | 1 |
 | calendars_changed | 2 |
+| constraints_changed | 1 |
 | deleted_in_progress_or_critical | 1 |
+| added_in_progress | 0 |
 | data_date | 0 |
 
 ### Open ends tied to the finish or start (1)
@@ -83,6 +85,12 @@ Previous update 2027-08-02 17:00, this update 2027-08-16 17:00: moved by 10.0 wo
 | CON-HV-1000 - Gantry steel structures and busbars | DEMO 6-Day Workweek 8h | DEMO 5-Day Workweek 8h | the activity is on another calendar |
 | DEMO 5-Day Workweek 8h | 17 exceptions | 18 exceptions | 1 added or changed (2027-11-11) |
 
+### Constraints added, removed or changed (1)
+
+| Activity | Change | Before | Now | Float before (d) | Float now (d) |
+|-|-|-|-|-|-|
+| CON-SEC-1010 - Auxiliary transformer installation | removed | Finish On or Before 2026-10-30 17:00:00 | none | -7.0 | 143.0 |
+
 ### Activities deleted while in progress or critical (1)
 
 | Activity | Status before | Float before (d) | Critical before |
@@ -129,5 +137,6 @@ The calendars this update uses (project, activity and resource calendars, and th
 - Link types and lags: why were these relationship types or lags changed? Do the new ones match how the work will be done?
 - Schedule options: why were these scheduling options changed? They change how every date and float is calculated.
 - Calendars: why were these calendars or calendar assignments changed? Are the new working times and holidays agreed?
+- Constraints: why were these constraints added, removed or changed? Which contract date or site condition does each one stand for?
 - Deleted activities: why were activities that were in progress or critical deleted? Was their scope completed, moved or removed?
 - Calendar check (findings: 8): are the holidays, work weeks and hours per day of these calendars agreed, and do they match how the work is done?

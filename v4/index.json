@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-02T14:07:26Z",
+  "generated_at": "2026-12-03T15:56:28Z",
   "skills": [
     {
       "schema": 1,
@@ -21,9 +21,9 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-02T14:07:26Z",
-      "sha256": "a9f21d74c861d508aa6f5df32d32a9278db548e758eed98027a4704a1b88fafe"
+      "version": 4,
+      "published_at": "2026-12-03T15:56:28Z",
+      "sha256": "fd4c8dcad506df2a8b1410a9167c5d4ce7b7cf7dcd27c627ba64364fe4e462e0"
     },
     {
       "schema": 1,
@@ -42,10 +42,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 5,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "3844cec2fa4f246a93db04cb7bf7df877567464b1d56ef9bcd805705e02943a6"
+      "sha256": "af143a3a0c2dc7f8a640f0124b209465cb2cb9d868407d8ecdaf4f89af00c9e0"
     },
     {
       "schema": 1,
@@ -63,9 +63,9 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-02T14:07:26Z",
-      "sha256": "5d4f56b57e3dfa25f0eab808152fe324269af42075ec5ce98be455bba8c2c630"
+      "version": 4,
+      "published_at": "2026-12-03T15:56:28Z",
+      "sha256": "37e7c6bbd37f17ebde6a6409fe95373e9405a03200c02c715f81713f4a6fd77d"
     },
     {
       "schema": 1,
@@ -83,9 +83,9 @@
       "min_app_version": "4.1.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-12-02T08:28:42Z",
-      "sha256": "5b237b99760ed785030f6058e5e5166d1516b75267770cb6527275f8db7ac890"
+      "version": 2,
+      "published_at": "2026-12-03T15:56:28Z",
+      "sha256": "eb230b6db0f257c772dcb1405d3db4574ee7bf26311f99f2b1f8db4ac513940c"
     },
     {
       "schema": 1,
@@ -106,10 +106,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 5,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 6,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "e8ac0559395b70cc789593f148dec282a0dce4b4cee2b8c7b2760ea68cfa9054"
+      "sha256": "cf0e168ebe6b5e8b801b80009c9c5ff26ff715fd23a1d8fd48e7cbad92f4b3b4"
     },
     {
       "schema": 1,
@@ -127,9 +127,9 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-02T14:07:26Z",
-      "sha256": "3fbbb853d4aad0e939c45f04d76e92941afc18bbec64937ce2e1666bd4fb9560"
+      "version": 4,
+      "published_at": "2026-12-03T15:56:28Z",
+      "sha256": "b5e6f6d28e2aedee30b6208b07713f55122fa2acfd4df5587853b13103741710"
     },
     {
       "schema": 1,
@@ -146,10 +146,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 4,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "9846e97f164f87d744e1703cf0f759435aa66d38cfe56456f3a6c6f0ac2afd11"
+      "sha256": "1323fdb355de391815be84595fe4a88336494ffe0464c1ad056236f879dd076f"
     },
     {
       "schema": 1,
@@ -168,10 +168,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 5,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "0d73cc78ad8d694d30d63913971a91dae3d48fb48cf4a7ff02314a5d845936ea"
+      "sha256": "783e3cb076da860d03c4457fa62b2660761a72daa1eb7ae1bc4cbe98c5aca737"
     },
     {
       "schema": 1,
@@ -187,9 +187,9 @@
       "min_app_version": "4.1.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-12-02T08:28:42Z",
-      "sha256": "e9c8421e556c0b34dd5676e20dec88e9fa41f813688d8ec187acd3042808d0ad"
+      "version": 2,
+      "published_at": "2026-12-03T15:56:28Z",
+      "sha256": "f82795bd7017159037998c87ca8fcfa6a6159bb68eb2dd909afcc85014a56b8c"
     },
     {
       "schema": 1,
@@ -206,10 +206,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 5,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "6669e7ee3fe9eafb79c3d1b864cb60fc0157da8e79c752bf9e3c9eefaf1bce4d"
+      "sha256": "5e79c7c18249c5675c286dcb83550f3db3f98985ba35a4f8d9d945c8964ae779"
     },
     {
       "schema": 1,
@@ -227,10 +227,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 5,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "1ce33ebbcc33d46d24e143362285ef958c7132fed89c259bfadefff14ad7da0f"
+      "sha256": "93b4801c5fae37a8bcfc04cfef6e6b551cd48acf7f62f09caef82443da34e22b"
     },
     {
       "schema": 1,
@@ -246,10 +246,10 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 6,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 7,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "afb06a54642cac7c6bb3ab0ebeca91d569254bb6d764954430e07bb5db00e048"
+      "sha256": "6584f89801369cae11d149ba397b47e854516a6800abebf60b089bd53908e205"
     },
     {
       "schema": 1,
@@ -266,9 +266,9 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-12-01T08:25:33Z",
-      "sha256": "816ffe1de7431d4bf1ea86b179c70585f847584f16acc6adf0ce81ac60c172a8"
+      "version": 3,
+      "published_at": "2026-12-03T15:56:28Z",
+      "sha256": "6dffca906839a8f93a12e6633e76c3fd7aa64b487a8f1e357de979a1ee9afdb2"
     },
     {
       "schema": 1,
@@ -286,10 +286,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 5,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "2964fb51d1324405fa3d92b3ad5c5abc9afd4876798940a25ace1e875569292e"
+      "sha256": "c2a26e798d8b39f4b772b4c68cc7f38be6627b1797288546a4dd7124298a5615"
     },
     {
       "schema": 1,
@@ -309,9 +309,9 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-12-02T14:07:26Z",
-      "sha256": "c196b92a7a310a768be2bf994e6781e6c85c1ce6114f35ca6fa09744aad9c5b7"
+      "version": 3,
+      "published_at": "2026-12-03T15:56:28Z",
+      "sha256": "477ac5dc9be4b5219445bdc6dfbc8307acfc5fe335cf14a54a05b109994ce034"
     },
     {
       "schema": 1,
@@ -327,9 +327,9 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 2,
-      "published_at": "2026-12-02T14:07:26Z",
-      "sha256": "d899876049c740ddb30779c5993d5eef132112dde77b314211920f064487d062"
+      "version": 3,
+      "published_at": "2026-12-03T15:56:28Z",
+      "sha256": "3dcea7c8cd413d40032d1520922c024320934ddccd8435eaa6c9b68de31add63"
     },
     {
       "schema": 1,
@@ -348,10 +348,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 5,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 6,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "f6465c06e693a787bca13bb7983d45fb51454d3d04a43b5c753d69647414a746"
+      "sha256": "52327cd37ade326d0e0716d82a07248df0c6e82062abd6cfc696b511815e006f"
     },
     {
       "schema": 1,
@@ -369,10 +369,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 5,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "31183293d50667bd34d71b3416f646f4faa49b2eaea06e899de248b2f3bf6fa6"
+      "sha256": "9d416fd1241e92586f986b2230f425d0fb52a54cc2aea59468b5944c2fe09888"
     },
     {
       "schema": 1,
@@ -390,10 +390,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 4,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "44e1454eb552c480bd471c6015796e3a47b7220e4c430122bde5484e8543f0e8"
+      "sha256": "82dc27acfcf21581162cda98cce2eff6c4ddc1c266e7ba873d9507c4a6e35e6a"
     },
     {
       "schema": 1,
@@ -411,9 +411,9 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 1,
-      "published_at": "2026-12-01T08:25:33Z",
-      "sha256": "66244843085433408ff790bccc12f8f6e08e3ffafd9f2b4bd700bb78f389e11c"
+      "version": 2,
+      "published_at": "2026-12-03T15:56:28Z",
+      "sha256": "3450fe858a1972134ee725cfcae23f2cffce475250a7888739ca18baeab78857"
     },
     {
       "schema": 1,
@@ -436,10 +436,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 8,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 9,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "9fd1072305be8eb42c2b9b1d546815acef12813d727292f2ac11a2d226bb7019"
+      "sha256": "f44d23d944c9c3f4992ac0187c99a24c6f627f57665c49bacd78947573fd1182"
     },
     {
       "schema": 1,
@@ -457,10 +457,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 5,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 6,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "3c2928b40c66d7acd8e57094e4ade9684edd3397986c1cb30c3fa6d3080c92bf"
+      "sha256": "301b307aa4d9bc631ae8bac1e56d6394ece43bfb0722699dac85aad0f84fd510"
     },
     {
       "schema": 1,
@@ -478,10 +478,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 5,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "ff3796b00735b444e653ccf9117a68d6ed63d155eba401920d17fd895dbdd791"
+      "sha256": "d5205f37ebe61dccbbc2e838a34f553c2893d596283805deb7e503ebb163af8d"
     },
     {
       "schema": 1,
@@ -500,10 +500,10 @@
       "min_app_version": "4.2.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 3,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 4,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "7042466072758bfaa76eec9991985270dce12e9567f8b110e3dc0ddd395adb0a"
+      "sha256": "43ee193c08dd589d3bfabfc99b6585303a7c3d389b9f88c122f61cdbdffc810b"
     },
     {
       "schema": 1,
@@ -520,17 +520,17 @@
       "min_app_version": "4.0.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 4,
-      "published_at": "2026-12-01T08:25:33Z",
+      "version": 5,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "7c4e405ea15c16fe75cc144d22b64f552f89ea6d89ff22a11f9c893e05b7e962"
+      "sha256": "3ec83215ddeb89d124a96c9b13e94d2573e8c72759d283c96bb1aecf341cb6fe"
     },
     {
       "schema": 1,
       "kind": "p6mcp-skill",
       "name": "update-integrity-audit",
       "title": "Update integrity audit",
-      "description": "Integrity audit of a P6 schedule update against the previous update: open ends tied to the finish, constraints removed to clear negative float, must finish date moved, actual dates rewritten, durations cut, critical links removed, link types, lags, options and calendars changed, activities deleted, data date, a calendar check of the update (holiday gaps, work weeks, hours per day), with the questions to raise with the contractor (read only). Use when the user asks to review or audit a submitted update, or what changed in it that needs explaining.",
+      "description": "Integrity audit of a P6 schedule update against the previous update: open ends tied to the finish, constraints removed to clear negative float, must finish date moved, actual dates rewritten, durations cut, critical links removed, link types, lags, options, calendars and constraints changed, activities deleted, activities added already started, data date, a calendar check of the update (holiday gaps, work weeks, hours per day), with the questions to raise with the contractor (read only). Use when the user asks to review or audit a submitted update, or what changed in it that needs explaining.",
       "tools": [
         "p6_calendar_check",
         "p6_compare_projects",
@@ -539,13 +539,13 @@
         "p6_update_integrity"
       ],
       "writes": false,
-      "min_app_version": "4.2.0",
+      "min_app_version": "4.3.0",
       "author": "nizarhamza",
       "license": "Apache-2.0",
-      "version": 5,
-      "published_at": "2026-12-02T14:07:26Z",
+      "version": 7,
+      "published_at": "2026-12-03T15:56:28Z",
       "core": true,
-      "sha256": "fa71e3ba4cc7f723c1be23fe1912f3498a5752b9e6ee933b559d5dd3654578f2"
+      "sha256": "12ffac2974bd664f06ffdb7a47dbbfbc1252283d4c0ea296b9df1d65ad399590"
     },
     {
       "schema": 1,

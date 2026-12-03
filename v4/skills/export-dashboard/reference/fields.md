@@ -14,13 +14,7 @@ Leave out an argument whose value is empty (baseline, colors, company, prepared_
 - int: the whole number, a comma between thousands: 1,227
 - date: the first 10 characters: YYYY-MM-DD
 - datetime: the first 16 characters: YYYY-MM-DD HH:MM
-- n0: the number as written in the result rounded to a whole number, halves away from zero, a comma between thousands: 12,345
-- n1: the same to 1 decimal: 12,345.6 (-104274.95 gives -104,275.0)
-- n2: the same to 2 decimals: 12,345.67
-- pct1: the same to 1 decimal, then %: 49.7%
 - flag: yes for true, no for false
-- id_name: the two fields joined: ID - Name (the ID alone when the name is null, the none text when the ID is null)
-- list: the items of the list in their order, joined by a comma and a space: in_progress, finishing
 - A null value is written as the slot's or column's none text (n/a unless stated).
 - [if: slot] is true for true, a number other than 0, a text or list that is not empty.
 
@@ -56,7 +50,7 @@ Leave out an argument whose value is empty (baseline, colors, company, prepared_
 
 The 7 cards of the Dashboard sheet in their order, value (as Excel shows it) and detail as written.
 
-Rows: dash.cards, in the order returned, at most 7 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: dash.cards, in the order returned, at most 7.
 When the list holds more than 7 items, add the line: Only the first 7 cards are shown.
 No rows: write 'No card written.' instead of the table (nothing when the call failed).
 
@@ -70,7 +64,7 @@ No rows: write 'No card written.' instead of the table (nothing when the call fa
 
 DCMA 14 checks whose pass is false, in DCMA order (tool names).
 
-Rows: dash.dcma_failed, in the order returned, at most 15 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: dash.dcma_failed, in the order returned, at most 15.
 When the list holds more than 15 items, add the line: Only the first 15 checks are shown.
 No rows: write 'Every DCMA check with a threshold passes.' instead of the table (nothing when the call failed).
 
@@ -82,7 +76,7 @@ No rows: write 'Every DCMA check with a threshold passes.' instead of the table 
 
 Warnings of the export, as returned.
 
-Rows: dash.warnings, in the order returned, at most 20 (a dict gives one row per item: its key is _key, a plain value _value).
+Rows: dash.warnings, in the order returned, at most 20.
 When the list holds more than 20 items, add the line: Only the first 20 warnings are shown.
 No rows: write 'No warning.' instead of the table (nothing when the call failed).
 
