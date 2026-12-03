@@ -79,7 +79,7 @@ skill:" paragraph after it. The optional line `[word]` (once at most, after `[ru
 (`golden.WORD_RULE`, since the pin to app 4.2.0): after the report the model offers to write it as a Word document
 with p6_export_report, the report as written. The read report skills carry it, with min_app_version 4.2.0;
 lookahead-brief leaves it out, as the Basic tool profile (which offers that skill) has no p6_export_report, and so
-do the write skills and the two file exports (export-dashboard, lookahead-export). The template is published without leading or trailing line breaks, as the app's
+do the write skills and the file exports (export-dashboard, export-html-dashboard, lookahead-export). The template is published without leading or trailing line breaks, as the app's
 Skills page stores it. The app fills every field of a template: the only braces `template.md` may hold are the
 skill's
 argument placeholders (write "a slot name in curly braces", never `{slot}`).
@@ -100,7 +100,8 @@ dangling and redundant link fixes as two dry runs, applied on the user's yes) an
 since the pin to app 4.1.0: fragnet-insert (writes: an approved fragnet through p6_add_activities, the items
 being p6_schedule_whatif's fragnet.insert_items), coding-and-wbs-restructure (writes: a code value and a WBS move
 on the activities a rule selects, where= of the batch tools; golden setup activity_codes seeds a global code type
-Phase in the demo) and portfolio-review (p6_portfolio).
+Phase in the demo) and portfolio-review (p6_portfolio); since the pin to app 4.3.0: export-html-dashboard
+(p6_export_html_dashboard, the interactive page; a second golden run weighs progress by cost).
 
 The version goes up by one only when the published content changes; a build with nothing new rewrites
 nothing, so `git status` stays clean (the check workflow fails otherwise). Built-in entries of older

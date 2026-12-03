@@ -1,0 +1,51 @@
+{
+  "spec": 1,
+  "steps": [
+    {"id": "sum", "tool": "p6_project_summary", "args": {"project": "{project}", "baseline": "{baseline}"},
+     "why": "data date, last F9, schedule state and the baseline used, before the file is written"},
+    {"id": "dash", "tool": "p6_export_html_dashboard", "args": {"project": "{project}", "path": "{path}", "baseline": "{baseline}", "weight": "{weight}"},
+     "why": "writes the page (never the database): headline figures as the page shows them, counts, notes, warnings"}
+  ],
+  "slots": {
+    "data_date": {"step": "sum", "path": "schedule_state.data_date", "format": "date", "meaning": "data date of the project"},
+    "last_f9": {"step": "sum", "path": "schedule_state.last_schedule_date", "format": "datetime", "meaning": "last schedule run (F9) in P6"},
+    "stale": {"step": "sum", "path": "schedule_state.stale", "format": "flag", "meaning": "this server changed the project after the last F9"},
+    "bl_used": {"step": "sum", "path": "baseline.used", "format": "text", "none": "none", "meaning": "Project ID of the baseline used (baseline= else the project baseline)"},
+    "file": {"step": "dash", "path": "path", "format": "text", "meaning": "the .html file written"},
+    "weight_used": {"step": "dash", "path": "weight", "format": "text", "meaning": "what the progress percentages weigh"},
+    "planned_pct": {"step": "dash", "path": "headline.planned_pct", "format": "pct1", "unit": "%", "meaning": "baseline planned % complete at the data date"},
+    "earned_pct": {"step": "dash", "path": "headline.earned_pct", "format": "pct1", "unit": "%", "meaning": "earned % complete at the data date"},
+    "spi": {"step": "dash", "path": "headline.spi", "format": "n2", "meaning": "schedule performance index (earned / planned)"},
+    "fc_finish": {"step": "dash", "path": "headline.forecast_finish", "format": "date", "meaning": "forecast finish of the project"},
+    "bl_finish": {"step": "dash", "path": "headline.baseline_finish", "format": "date", "meaning": "finish of the baseline"},
+    "finish_wd": {"step": "dash", "path": "headline.finish_variance_wd", "format": "n1", "unit": "wd proj", "meaning": "forecast finish against the baseline finish (later is positive)"},
+    "must_finish": {"step": "dash", "path": "headline.must_finish", "format": "date", "meaning": "must finish by date of the project"},
+    "must_wd": {"step": "dash", "path": "headline.must_finish_variance_wd", "format": "n1", "unit": "wd proj", "meaning": "forecast finish against the must finish by date (later is positive)"},
+    "currency": {"step": "dash", "path": "headline.cost.currency", "format": "text", "meaning": "currency of the cost figures (null when the project has no cost)"},
+    "bac": {"step": "dash", "path": "headline.cost.bac", "format": "n0", "unit": "cost", "meaning": "budget at completion"},
+    "cpi": {"step": "dash", "path": "headline.cost.cpi", "format": "n2", "meaning": "cost performance index (earned value / actual cost)"},
+    "eac": {"step": "dash", "path": "headline.cost.eac", "format": "n0", "unit": "cost", "meaning": "estimate at completion"},
+    "n_acts": {"step": "dash", "path": "counts.activities", "format": "int", "unit": "count", "meaning": "activities on the page"},
+    "n_wbs": {"step": "dash", "path": "counts.wbs", "format": "int", "unit": "count", "meaning": "WBS nodes on the page"},
+    "n_links": {"step": "dash", "path": "counts.relationships", "format": "int", "unit": "count", "meaning": "relationships on the page"},
+    "n_codes": {"step": "dash", "path": "counts.code_types", "format": "int", "unit": "count", "meaning": "activity code types to filter on"},
+    "n_rsrc": {"step": "dash", "path": "counts.resources", "format": "int", "unit": "count", "meaning": "resources on the page"}
+  },
+  "tables": {
+    "notes": {
+      "step": "dash", "rows": "notes", "cap": 20, "noun": "notes", "empty": "No note.",
+      "meaning": "Notes of the page (the baseline chosen, data limits), as returned.",
+      "columns": [{"key": "note", "head": "Note", "path": "", "format": "text"}]
+    },
+    "warnings": {
+      "step": "dash", "rows": "warnings", "cap": 20, "noun": "warnings", "empty": "No warning.",
+      "meaning": "Warnings of the export, as returned.",
+      "columns": [{"key": "warning", "head": "Warning", "path": "", "format": "text"}]
+    }
+  },
+  "checks": [
+    {"equal": ["sum.schedule_state.data_date", "dash.schedule_state.data_date"], "text": "same data date in the summary and the export"},
+    {"equal": ["sum.schedule_state.last_schedule_date", "dash.schedule_state.last_schedule_date"], "text": "same last F9 in the summary and the export"},
+    {"equal": ["sum.baseline.used", "dash.baseline"], "text": "same baseline in the summary and the export"}
+  ]
+}
