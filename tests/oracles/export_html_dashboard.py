@@ -2,8 +2,8 @@
 and CALENDAR rows read with SQL. The progress figures use the earned value helpers of progress-earned-value (values
 at the data date spread linearly over calendar time between the dates, the app's planned value definition), by the
 weight of the run: units = labor and nonlabor assignment units (auto, when the project has them), cost = assignment
-costs (the weight leaves expenses out; the cost figures include them); baseline rows matched to the project's
-activities by Activity ID. Planned % = baseline planned at the data date / baseline budget; earned % = earned /
+costs and expenses, as P6's budgeted total cost (app 4.4.0); baseline rows matched to the project's activities by
+Activity ID. Planned % = baseline planned at the data date / baseline budget; earned % = earned /
 budget (both to 1 decimal, as the page shows them); SPI = earned / baseline planned. Dates are days (YYYY-MM-DD).
 Finish variances are working days of the project calendar (the calendar parser of
 milestone-tracker), later is positive. The demo raises no note (its baseline is the project baseline link, so none
@@ -36,8 +36,8 @@ def _progress(o) -> dict:
     dd, bid = pe.data_date(o), pe.baseline_pid(o)
 
     def rows(pid):
-        if _cost_run(o):  # assignment costs: the expense rows (with cost_load_type) left out
-            return [r for r in pe._cost_rows(o, pid) if "cost_load_type" not in r]
+        if _cost_run(o):  # assignment costs and expenses
+            return pe._cost_rows(o, pid)
         return pe.assignments(o, pid)
     cur = pe.curves(rows(o.pid), dd)
     earned, budget = cur["earned"], cur["budget"]
